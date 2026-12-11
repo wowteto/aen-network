@@ -24,7 +24,7 @@ if ($remotes -notcontains "origin") {
 cmd /c "git push -u origin HEAD 2>NUL" | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "git push failed" }
 if (-not (git tag -l $Tag)) {
-  git tag -a $Tag -m "AEN 5.1.0"
+  git -c user.email=dev@aen.local -c user.name="AEN" tag -a $Tag -m "AEN 5.1.0"
 }
 cmd /c "git push origin $Tag --force 2>NUL" | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "git tag push failed" }
