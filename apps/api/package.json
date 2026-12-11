@@ -1,0 +1,27 @@
+{
+  "name": "@aen/api",
+  "version": "5.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "seed": "tsx scripts/seed.ts",
+    "db:reset": "tsx scripts/reset.ts",
+    "test": "node --import tsx --test --test-reporter=spec tests/core.test.ts tests/workflow.test.ts tests/guards.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@aen/database": "*",
+    "@aen/shared": "*",
+    "@hono/node-server": "^1.19.7",
+    "@simplewebauthn/server": "^13.2.2",
+    "hono": "^4.10.7",
+    "zod": "^4.1.13"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}
