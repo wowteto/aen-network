@@ -80,7 +80,7 @@ contract PassportRegistry {
         Credential storage credential = credentials[digest];
         if (!credential.exists) return (false, false, 0);
         bool notExpired = credential.expiresAt == 0 || credential.expiresAt > block.timestamp;
-        return (notExpired, credential.revoked, credential.expiresAt);
+        return (notExpired && !credential.revoked, credential.revoked, credential.expiresAt);
     }
 
     function credentialAt(bytes32 digest) external view returns (Credential memory) {

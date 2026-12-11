@@ -11,8 +11,8 @@ Please include: affected component, version/commit, reproduction steps, impact, 
 This repository is a **sandbox MVP**. The following are deliberately not production-ready and must not be treated as secure custody:
 
 - `sandbox_fiat` is a labelled mock PSP. No card data is processed, no funds are held, no payout is real.
-- The AEN Notary Chain is a local, operator-signed devnet. It is coinless and has no consensus among independent parties.
-- Solidity contracts are written but **not audited, not deployed**, and were not executed in this environment (Foundry unavailable).
+- The AEN Notary Chain is a coinless **multi-operator devnet**: 3 validators + 1 observer, 2-of-3 quorum, P2P and RPC. The validator set is still permissioned/governance-approved, not permissionless.
+- Solidity contracts pass 24 Foundry tests and are deployed to **local anvil only**; they are not audited and no public testnet deployment is claimed.
 - Email OTP codes are logged/returned in demo mode. Production must send via a verified email provider and never expose the code.
 - Sessions use `Secure=false` for localhost. Production must be HTTPS-only with `Secure`, `__Host-` cookies, CSRF protection and rotation.
 - API key scopes are stored but only lightly enforced; production must enforce every scope per route.
@@ -46,7 +46,8 @@ Do not deploy this build with real money, real personal data or real user identi
 
 ## Residual risks (accepted for the MVP)
 
-- A single process and single writer relayer; no independent consensus.
+- A permissioned 3-validator set with deterministic leader: one offline leader stalls liveness; quorum expansion is governance-controlled.
+- Contracts are unaudited; public testnet deployment and relayer key management are pending.
 - Check-then-write concurrency is serialised by SQLite in this build; Postgres production needs `SELECT … FOR UPDATE` or atomic conditional updates for agent spend and idempotency.
 - Idempotency records have no TTL/cleanup job yet.
 - Human arbitration is manual and can be inconsistent; SLA proposals are not automated.

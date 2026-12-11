@@ -3,7 +3,7 @@
 > Status legend: unchecked = not done. Do not check a task without the named verification.
 > Order: Phase 0 → 3. Tasks marked **[BLOCKER]** must land before Phase 3 exit.
 
-> **Implementation snapshot (2026-12-11):** the MVP through Phase 3 is implemented in this repo and 16 API/domain tests pass. This checklist also tracks production hardening (environment separation, KYC provider, dual control, privacy tests, Postgres parity, load/pen tests), so many boxes remain intentionally unchecked. Unchecked hardening items are not missing MVP features, and this change must not be archived until the BLOCKERs are closed.
+> **Implementation snapshot (2026-12-11):** the MVP through Phase 3 is implemented in this repo and 21 automated tests pass (16 API/domain, 5 chain) plus 24 Foundry contract tests. This checklist also tracks production hardening (environment separation, KYC provider, dual control, privacy tests, Postgres parity, load/pen tests), so many boxes remain intentionally unchecked. Unchecked hardening items are not missing MVP features, and this change must not be archived until the BLOCKERs are closed.
 
 
 ## 1. Foundation and correctness preconditions (Phase 0)

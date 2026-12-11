@@ -4,6 +4,7 @@ import { now, parseJson, toJson } from './db.ts'
 import { BLOCK_SELECT, EVENT_SELECT } from './queries.ts'
 import { mapEvent } from './mappers.ts'
 import { enqueueWebhookDeliveries } from './webhooks.ts'
+import { publishChainEvent } from './chain-client.ts'
 
 export const GENESIS_HASH = '0'.repeat(64)
 
@@ -54,6 +55,7 @@ export function emitEvent(db: Db, input: ChainEventInput): { id: string; payload
     entityId: input.entityId,
     payload: input.payload,
   })
+  publishChainEvent(input, id)
   return { id, payloadHash }
 }
 

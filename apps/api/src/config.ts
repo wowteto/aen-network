@@ -56,4 +56,13 @@ export const config = {
   otpTtlMinutes: 10,
   otpPepper: envString('AEN_OTP_PEPPER', randomBytes(32).toString('hex')),
   cookieSecure: envBool('AEN_COOKIE_SECURE', false),
+  chainRpcUrl: envString('AEN_CHAIN_RPC', 'http://127.0.0.1:9101'),
+  chainRpcUrls: envString('AEN_CHAIN_RPC_URLS', 'http://127.0.0.1:9101,http://127.0.0.1:9102,http://127.0.0.1:9103,http://127.0.0.1:9104')
+    .split(',')
+    .map((url) => url.trim())
+    .filter(Boolean),
+  chainRpcKey: envString('AEN_CHAIN_RPC_KEY', 'aen-devnet-rpc'),
+  chainGovernorKey: envString('AEN_CHAIN_GOVERNOR_KEY', 'aen-devnet-governor'),
+  chainPublish: envBool('AEN_CHAIN_PUBLISH', true),
+  chainProxy: envBool('AEN_CHAIN_PROXY', true),
 }

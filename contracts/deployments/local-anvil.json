@@ -1,0 +1,28 @@
+{
+  "network": "anvil-local",
+  "chainId": 31337,
+  "deployedAt": "2026-12-11T10:35:06.977Z",
+  "note": "Local deployment evidence. No public testnet is claimed. A funded operator key is required for Base Sepolia.",
+  "contracts": {
+    "AENNotary": {
+      "address": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "transactionHash": "0x4429bf69232ecfee7368c3e6f287e4473a12b2c55b99fee7d16de1bfcc5bd0cc",
+      "deployer": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+    },
+    "PassportRegistry": {
+      "address": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "transactionHash": "0x2024d0304565ce15cfb2fdb0e1348d9b6f0b91813c67b61ac7dad77690c7747f",
+      "deployer": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+    },
+    "SettlementAnchor": {
+      "address": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+      "transactionHash": "0x4dc3f85a9d8b4da74eb8a4926c5ba46404d7f198913b356163b659d9f6754c10",
+      "deployer": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+    },
+    "NodeRegistry": {
+      "address": "0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9",
+      "transactionHash": "0x012ac999c5d4be6a65849028b3d97b3e4f496494a4bfa68a592f8b6239fc1144",
+      "deployer": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+    }
+  }
+}

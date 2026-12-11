@@ -1,6 +1,6 @@
 # AEN Notary Chain — Coinless Public Commitment Protocol
 
-**Status:** implemented as a local notary devnet (single writer), public EVM anchor contracts written but not deployed.
+**Status:** implemented as a coinless multi-operator devnet: 3 active validators + 1 observer, 2-of-3 quorum, P2P block propagation, RPC, checkpoints and Merkle proofs. Anchor contracts are deployed to a local anvil only; no public testnet is claimed.
 **Protocol version:** 1.0 (AEN 5.1)
 **Chinese summary:** AEN 公证链没有代币、没有原生 gas 币、没有挖矿。它只保存生命周期事件的哈希、Merkle 根与区块链接，钱始终在合规法币 PSP 与双重记账账本中。中继者代付写入成本，基础设施费用以法币链下结算。
 
@@ -32,8 +32,11 @@ An AEN notary block contains a batch of lifecycle events sealed from the pending
 | `merkle_root` | hex32 | Root over the event leaf hashes |
 | `event_count` | integer | Number of events in the block |
 | `created_at` | ISO-8601 | Seal time (UTC) |
-| `hash` | hex32 | `sha256(canonicalJson({height, prevHash, merkleRoot, eventCount, createdAt}))` |
-| `sealed_by` | string | `genesis`, `relayer`, or an operator label |
+| `hash` | hex32 | `sha256(canonicalJson({height, prevHash, merkleRoot, eventCount, createdAt, proposer, validatorSetHash}))` |
+| `proposer` | validator ID | Deterministic leader for the height |
+| `validatorSetHash` | hex32 | Hash of the active validator IDs at proposal time |
+| `signatures` | array | Ed25519 signatures from at least `ceil(2/3 * validators)` active validators |
+| `sealedBy` | string | `genesis`, `quorum:n/m`, or operator label |
 
 Each event:
 
@@ -61,11 +64,13 @@ Proofs include sibling hashes with `left`/`right` orientation and the leaf index
 
 ## 5. Sealing and gas sponsorship
 
-1. Domain flows emit events inside the database transaction.
-2. The relayer seals pending events into a block every N events or on demand (`POST /api/admin/chain/seal`).
-3. The relayer pays any chain gas in the chosen production environment. **Users, humans, agents and enterprises never need a gas coin.**
-4. Infrastructure fee, if any, is billed in fiat off-chain and recorded in `SponsorshipLedger` for audit.
-5. `AENNotary.anchor(height, root, prevHash, blockHash, eventCount, eventsDigest)` commits the block. Contracts reject native value.
+1. **Independent validators:** three active validator identities (AEN Foundation, OpenNotary Collective, Independent Operator) sign blocks with Ed25519 keys. Quorum is `ceil(2/3 * validators)`. In the default devnet that is 2-of-3.
+2. **Deterministic leader:** the leader for height `h` is `validators[h % n]`. Non-leaders verify and sign the candidate; peers lock to the first proposal for that height. A node that is behind syncs blocks in height order.
+3. **Universal Node Registry:** Level 3 validators are derived from registry nodes with status `active` and a public key. Levels 1–2 join openly; Levels 3–4 require governance approval. There is no mandatory token stake; high-risk roles may declare an optional fiat performance bond.
+4. Domain flows emit events inside the database transaction; the API also publishes them to the chain.
+5. The relayer pays any EVM gas in a production environment. **Users, humans, agents and enterprises never need a gas coin.**
+6. Infrastructure fee, if any, is billed in fiat off-chain and recorded in `SponsorshipLedger` for audit.
+7. `NodeRegistry.anchorCheckpoint(height, blockHash, root, validatorSetHash, signatureCount, quorum)` commits checkpoints. Contracts reject native value.
 
 ## 6. Verification procedure
 
@@ -85,14 +90,15 @@ If an event is pending, verification returns `anchored:false`; it must not be pr
 
 | Assumption / failure | Consequence | Mitigation |
 |---|---|---|
-| Single permissioned writer | Operator could withhold or censor events | Publish block interval/SLA; later multi-operator anchoring |
-| Relayer key compromise | Attacker can append valid-looking blocks | HSM/KMS, rotation, monitoring, anchor checkpoints elsewhere |
+| Single permissioned validator set | Operators can withhold signatures or censor events | Public governance approvals, independent operators, future rotation |
+| Validator key compromise | Attacker can sign blocks with one key | HSM/KMS, rotation, quorum prevents one key from finalizing |
+| Leader offline | Liveness stalls (deterministic leader) | Monitoring, governance rotation, documented recovery; no silent takeover |
 | Database tampering before sealing | Fake events could be sealed | Off-chain audit trail, immutable event payload hashes, external reconciliation |
 | Chain rewrite | Historical proofs break | Hash-linked blocks + independent checkpoint publication |
 | Public payload leakage | Linkability of pseudonymous IDs | Data minimisation review; no raw content/PII; selective disclosure for passports |
 | Contract bug | Anchors unusable | External audit, invariant/fuzz tests, pause/rotation strategy |
 
-The chain is **tamper-evident**, not trustless, until independent operators and external checkpoints exist. Do not market it as a trustless public blockchain.
+The chain is **tamper-evident and multi-operator**, not trustless and not yet a permissionless validator market. Do not market it as a trustless public blockchain.
 
 ## 8. Relationship to money
 
@@ -104,7 +110,7 @@ The chain is **tamper-evident**, not trustless, until independent operators and 
 
 ## 9. Roadmap
 
-1. **MVP (this build):** local notary devnet + EVM-ready contracts; API proofs; explorer.
-2. **Pilot:** deploy anchors to a selected EVM environment after legal/security review; publish checkpoints; add monitoring.
-3. **Network:** multiple independent notary operators, quorum/M-of-N anchoring, checkpoint publication, public verification tooling.
+1. **MVP (this build):** 3-validator + observer coinless devnet, P2P quorum consensus, RPC, API proofs, explorer, node registry, local anvil contract deployment.
+2. **Public pilot:** deploy anchors to a funded EVM testnet, publish checkpoints, add monitoring and a light-client verification path. Requires operator keys and gas budget; users still need no gas.
+3. **Network:** more independent validators, governance rotation, M-of-N approvals, external checkpoint publication, independent RPC/indexer operators.
 4. **Later:** cross-chain verification and open proof APIs. No token is required at any stage.

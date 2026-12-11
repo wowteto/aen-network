@@ -37,9 +37,10 @@ contract AENNotaryTest is TestBase {
     function testRejectsSkippedHeight() public {
         vm.prank(relayer);
         notary.anchor(1, keccak256("root"), bytes32(0), keccak256("block"), 1, keccak256("digest"));
+        bytes32 latest = notary.latestHash();
         vm.prank(relayer);
         vm.expectRevert();
-        notary.anchor(3, keccak256("root3"), notary.latestHash(), keccak256("block3"), 1, keccak256("digest3"));
+        notary.anchor(3, keccak256("root3"), latest, keccak256("block3"), 1, keccak256("digest3"));
     }
 
     function testRejectsBrokenPrevHash() public {

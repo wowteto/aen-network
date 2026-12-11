@@ -40,8 +40,9 @@ This spec describes the target. The repository at the time of writing contains:
 | API domain modules | `apps/api/src/{auth,audit,chain,ledger,idempotency,passport,reputation,agent-budget,psp,http,config,db,mappers,queries,schemas,webhooks,work,app,server,openapi}.ts`, `tests/` (16 tests) | Production PSP adapter, reconciliation job |
 | Work engine | `apps/api/src/work.ts` — task create, quote, award, fund (fiat/agent budget/manual), start, deliver, auto-verify, human-verify, release, cancel, dispute open/resolve, subtask create | Atomic cross-process spend reservation, selective disclosure |
 | Routes | `apps/api/src/routes/{auth,account,tasks,orders,catalog,agents,network,admin,demo}.ts` | Behavioural hardening, not route coverage |
-| Web | `apps/web` Next.js 16 DApp (Citizen, Agent Hub, Marketplace, Developer, Passport, Explorer, Admin), design docs in `docs/design/` | Browser QA evidence in this environment |
-| Contracts | `contracts/src/{AENNotary,PassportRegistry,SettlementAnchor,SponsorshipLedger}.sol` + tests (compile with solc; Forge unavailable) | Deployment, audit, executed Foundry tests |
+| Web | `apps/web` Next.js 16 DApp (Citizen, Agent Hub, Marketplace, Developer, Passport, Node Network, Explorer, Admin), design docs in `docs/design/` | Manual visual review, accessibility audit |
+| Chain | `apps/chain` — 3 validators + observer, Ed25519 quorum consensus, P2P, RPC, checkpoints, node registry; 5 chain tests | Permissionless validator market, light-client sync, public testnet |
+| Contracts | `contracts/src/{AENNotary,PassportRegistry,SettlementAnchor,NodeRegistry,SponsorshipLedger}.sol`; 24 Foundry tests pass; local anvil deployment | External audit, public testnet deployment, funded relayer ceremony |
 
 The API tree is being built concurrently. Treat any "implemented" claim in this document as **verified at the listed path**; treat everything else as planned. Re-verify before citing in release notes.
 

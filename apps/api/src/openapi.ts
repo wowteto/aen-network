@@ -435,6 +435,25 @@ export const openApiDocument = {
         responses: { '200': { description: 'Reputation summary' } },
       },
     },
+    '/network/nodes': { get: { tags: ['Chain'], summary: 'Universal Node Registry', security: [] } },
+    '/network/validators': { get: { tags: ['Chain'], summary: 'Active validators and quorum', security: [] } },
+    '/network/checkpoints': { get: { tags: ['Chain'], summary: 'Checkpoint commitments', security: [] } },
+    '/network/nodes/apply': {
+      post: {
+        tags: ['Chain'],
+        summary: 'Apply as Level 1–4 node (no mandatory staking)',
+        security: [],
+        responses: { '202': { description: 'Application sealed into the next block' }, '503': errorResponse },
+      },
+    },
+    '/network/nodes/{id}/approve': {
+      post: {
+        tags: ['Chain'],
+        summary: 'Governance approval for Level 3/4',
+        parameters: [idParam],
+        responses: { '202': { description: 'Approval queued' }, '403': errorResponse },
+      },
+    },
     '/chain/stats': { get: { tags: ['Chain'], summary: 'Coinless notary statistics', security: [] } },
     '/chain/blocks': { get: { tags: ['Chain'], summary: 'Blocks', security: [] } },
     '/chain/events': { get: { tags: ['Chain'], summary: 'Anchored lifecycle events', security: [] } },

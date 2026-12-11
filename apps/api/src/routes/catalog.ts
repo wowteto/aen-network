@@ -193,6 +193,9 @@ export function registerCatalogRoutes(app: Hono<AppEnv>, db: AppDb) {
       if (!agent || agent.status !== 'active') throw fail(409, 'agent_inactive', 'Provider agent is not active')
     }
     if (service.pricingModel === 'quote') throw fail(422, 'quote_only', 'This service requires a negotiated quote, not instant booking')
+    if (actorOwnsParty(db, actor, service.providerType, service.providerId)) {
+      throw fail(422, 'self_booking', 'You cannot book your own service as the buyer')
+    }
 
     const criteria = (body.acceptanceCriteria as AcceptanceCriterion[] | undefined) ?? [
       { key: 'deliverable', label: 'Deliverable content provided', weight: 1, method: 'auto' as const, rule: { type: 'min_chars' as const, value: 40 } },

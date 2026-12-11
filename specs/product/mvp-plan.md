@@ -203,7 +203,7 @@ gantt
 | P3-3 | `packages/shared/src/config.ts` `platformFeeBpsFor` |
 | P3-8 | `routes/account.ts` `POST /api/payouts` |
 
-**Snapshot update (2026-12-11, later):** `tests/` now exists (14 passing); `packages/database/postgres/schema.sql` now exists (canonical DDL, not parity-tested); `contracts/` now exists (Foundry anchors, not executed/audited); `apps/web` DApp is under implementation in this same build. Still absent: selective-disclosure enforcement, `environment` column, dual-control admin approvals, automated reconciliation job, production PSP/KYC, Postgres driver + parity suite.
+**Snapshot update (2026-12-11, later):** `tests/` now exists (16 API/domain + 5 chain tests passing); `packages/database/postgres/schema.sql` exists (canonical DDL, not parity-tested); `contracts/` now has 24 passing Foundry tests and a local anvil deployment (no public testnet, no audit); `apps/chain` now provides a 3-validator + observer coinless devnet with quorum consensus, P2P, RPC and node registry; `apps/web` DApp (including Node Network and live Explorer) is implemented. Still absent: selective-disclosure enforcement, `environment` column, dual-control admin approvals, automated reconciliation job, production PSP/KYC, Postgres driver + parity suite, public testnet deployment, external audit, permissionless validator market.
 
 ### 5.1 Code-level divergences already found (must be fixed, not documented away)
 

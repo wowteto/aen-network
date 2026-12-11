@@ -413,7 +413,18 @@ function fundOrderCore(db: Db, actor: Actor, orderId: string, input: FundOrderIn
   if (source === 'agent_budget') {
     if (order.buyerType !== 'agent') throw fail(422, 'not_agent_buyer', 'Agent budget can only fund agent-owned orders')
     const check = evaluateAgentSpend(db, order.buyerId, order.amountMinor, order.currency, 'procure')
-    if (!check.ok) throw fail(402, 'agent_budget_denied', check.reason, check)
+    if (!check.ok) {
+      audit(db, {
+        actor,
+        action: 'agent.spend_denied',
+        entityType: 'agent',
+        entityId: order.buyerId,
+        summary: check.reason,
+        after: check,
+        ip,
+      })
+      throw fail(402, 'agent_budget_denied', check.reason, check)
+    }
     db.run('UPDATE agents SET spent_minor = spent_minor + ?, updated_at = ? WHERE id = ?', order.amountMinor, ts, order.buyerId)
     if (check.grantId) {
       db.run('UPDATE agent_grants SET spent_minor = spent_minor + ? WHERE id = ?', order.amountMinor, check.grantId)

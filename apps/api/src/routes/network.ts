@@ -8,6 +8,8 @@ import { chainStats, getBlock, getEventProof, listBlocks, listEvents, sealPendin
 import { emitEvent } from '../chain.ts'
 import { audit } from '../audit.ts'
 import { attemptDelivery } from '../webhooks.ts'
+import { config } from '../config.ts'
+import { chainGet, chainPost, chainGovernorPost, chainStatsExternal } from '../chain-client.ts'
 import { apiKeyCreateSchema, webhookCreateSchema } from '../schemas.ts'
 import { BLOCK_SELECT } from '../queries.ts'
 import { openApiDocument } from '../openapi.ts'
@@ -21,7 +23,8 @@ const verifyChainSchema = z.object({
 })
 
 export function registerNetworkRoutes(app: Hono<AppEnv>, db: AppDb) {
-  app.get('/api/public/stats', (c) => {
+  app.get('/api/public/stats', async (c) => {
+    const externalChain = await chainStatsExternal()
     const openTasks = db.get<{ n: number }>("SELECT COUNT(*) AS n FROM tasks WHERE status IN ('open','quoting')")?.n ?? 0
     const completedOrders = db.get<{ n: number }>("SELECT COUNT(*) AS n FROM orders WHERE status = 'completed'")?.n ?? 0
     const gmv = db.all<{ currency: string; gross: number }>(
@@ -88,7 +91,7 @@ export function registerNetworkRoutes(app: Hono<AppEnv>, db: AppDb) {
       refundsMinor: refunds,
       passport: credentialCounts,
       fees: { defaultBps: 1000, a2aBps: 500, minFeeMinor: 50, note: 'Fee is deducted from executor gross; published and snapshotted per order.' },
-      chain: chainStats(db),
+      chain: externalChain ?? chainStats(db),
       disclaimer: 'All amounts are sandbox fiat in a local demo. No production payment, custody or revenue is claimed.',
     })
   })
@@ -114,23 +117,35 @@ export function registerNetworkRoutes(app: Hono<AppEnv>, db: AppDb) {
 
   // ---- Coinless notary chain ----
 
-  app.get('/api/chain/stats', (c) => ok(c, chainStats(db)))
+  app.get('/api/chain/stats', async (c) => {
+    const external = await chainGet<Record<string, unknown>>('/rpc/stats')
+    return ok(c, external ?? chainStats(db))
+  })
 
-  app.get('/api/chain/blocks', (c) => {
+  app.get('/api/chain/blocks', async (c) => {
     const limit = Math.min(Number.parseInt(c.req.query('limit') ?? '20', 10) || 20, 50)
+    const external = await chainGet<{ items: unknown[] }>(`/rpc/blocks?limit=${limit}`)
+    if (external?.items) return ok(c, external)
     return ok(c, { items: listBlocks(db, limit) })
   })
 
-  app.get('/api/chain/blocks/:height', (c) => {
+  app.get('/api/chain/blocks/:height', async (c) => {
     const height = Number.parseInt(c.req.param('height'), 10)
     if (!Number.isFinite(height)) throw fail(422, 'invalid_height', 'Block height must be a number')
+    const external = await chainGet<Record<string, unknown>>(`/rpc/blocks/${height}`)
+    if (external) return ok(c, external)
     const block = getBlock(db, height)
     if (!block) throw fail(404, 'block_not_found', 'Block not found')
     return ok(c, block)
   })
 
-  app.get('/api/chain/events', (c) => {
+  app.get('/api/chain/events', async (c) => {
     const limit = Math.min(Number.parseInt(c.req.query('limit') ?? '30', 10) || 30, 100)
+    const query = new URLSearchParams({ limit: String(limit) })
+    if (c.req.query('type')) query.set('type', c.req.query('type')!)
+    if (c.req.query('entityId')) query.set('entityId', c.req.query('entityId')!)
+    const external = await chainGet<{ items: unknown[] }>(`/rpc/events?${query}`)
+    if (external?.items) return ok(c, external)
     return ok(c, {
       items: listEvents(db, {
         type: c.req.query('type') ?? undefined,
@@ -140,7 +155,9 @@ export function registerNetworkRoutes(app: Hono<AppEnv>, db: AppDb) {
     })
   })
 
-  app.get('/api/chain/proof/:eventId', (c) => {
+  app.get('/api/chain/proof/:eventId', async (c) => {
+    const external = await chainGet<Record<string, unknown>>(`/rpc/proof/${c.req.param('eventId')}`)
+    if (external) return ok(c, external)
     const proof = getEventProof(db, c.req.param('eventId'))
     if (!proof) throw fail(404, 'event_not_found', 'Event not found')
     return ok(c, proof)
@@ -148,17 +165,82 @@ export function registerNetworkRoutes(app: Hono<AppEnv>, db: AppDb) {
 
   app.post('/api/chain/verify', async (c) => {
     const body = await readJson(c, verifyChainSchema)
+    if (config.chainProxy) {
+      const external = await chainPost<Record<string, unknown>>('/rpc/verify', body, '')
+      if (external) return ok(c, external)
+    }
     const result = verifyAnchoredEvent(db, body)
     return ok(c, result)
   })
 
-  app.post('/api/admin/chain/seal', (c) => {
+  app.post('/api/admin/chain/seal', async (c) => {
     const actor = requireActor(c)
     if (actor.user.role !== 'admin') throw fail(403, 'admin_required', 'Admin role required')
+    if (config.chainProxy) {
+      const external = await chainPost<{ ok: boolean; height?: number; reason?: string }>('/rpc/admin/seal', {})
+      if (external?.ok) {
+        audit(db, { actor, action: 'chain.sealed', entityType: 'chain_block', entityId: String(external.height ?? '') })
+        return ok(c, { sealed: true, height: external.height, network: 'aen-notary-chain' })
+      }
+      if (external?.reason) return ok(c, { sealed: false, reason: external.reason })
+    }
     const result = sealPending(db, `user:${actor.userId}`)
     if (!result) return ok(c, { sealed: false, reason: 'no pending events' })
     audit(db, { actor, action: 'chain.sealed', entityType: 'chain_block', entityId: String(result.height) })
     return ok(c, { sealed: true, ...result })
+  })
+
+  // ---- Universal Node Network ----
+
+  app.get('/api/network/nodes', async (c) => {
+    const external = await chainGet<Record<string, unknown>>('/rpc/nodes')
+    if (!external) throw fail(503, 'chain_unavailable', 'AEN chain nodes are not reachable')
+    return ok(c, external)
+  })
+
+  app.get('/api/network/validators', async (c) => {
+    const external = await chainGet<Record<string, unknown>>('/rpc/validators')
+    if (!external) throw fail(503, 'chain_unavailable', 'AEN chain nodes are not reachable')
+    return ok(c, external)
+  })
+
+  app.get('/api/network/checkpoints', async (c) => {
+    const external = await chainGet<Record<string, unknown>>('/rpc/checkpoints')
+    if (!external) throw fail(503, 'chain_unavailable', 'AEN chain nodes are not reachable')
+    return ok(c, external)
+  })
+
+  app.get('/api/network/peers', async (c) => {
+    const external = await chainGet<Record<string, unknown>>('/rpc/peers')
+    if (!external) throw fail(503, 'chain_unavailable', 'AEN chain nodes are not reachable')
+    return ok(c, external)
+  })
+
+  app.post('/api/network/nodes/apply', async (c) => {
+    const body = (await c.req.json().catch(() => null)) as Record<string, unknown> | null
+    if (!body) throw fail(422, 'invalid_application', 'Application body is required')
+    const external = await chainPost<Record<string, unknown>>('/rpc/nodes/apply', body, '')
+    if (!external) throw fail(503, 'chain_unavailable', 'AEN chain nodes are not reachable')
+    return ok(c, external, 202)
+  })
+
+  app.post('/api/network/nodes/:id/approve', async (c) => {
+    const admin = requireActor(c)
+    if (admin.user.role !== 'admin') throw fail(403, 'admin_required', 'Admin role required')
+    const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>
+    const external = await chainGovernorPost<Record<string, unknown>>(`/rpc/nodes/${c.req.param('id')}/approve`, body)
+    if (!external) throw fail(503, 'chain_unavailable', 'AEN chain nodes are not reachable')
+    audit(db, { actor: admin, action: 'network.node_approval_submitted', entityType: 'chain_node', entityId: c.req.param('id') })
+    return ok(c, external, 202)
+  })
+
+  app.post('/api/network/nodes/:id/bond', async (c) => {
+    const admin = requireActor(c)
+    if (admin.user.role !== 'admin') throw fail(403, 'admin_required', 'Admin role required')
+    const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>
+    const external = await chainPost<Record<string, unknown>>(`/rpc/nodes/${c.req.param('id')}/bond`, body)
+    if (!external) throw fail(503, 'chain_unavailable', 'AEN chain nodes are not reachable')
+    return ok(c, external, 202)
   })
 
   // ---- Developer entry ----

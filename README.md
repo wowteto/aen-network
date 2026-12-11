@@ -16,7 +16,8 @@ Requirements: Node.js ≥ 22.5 (native `node:sqlite`), npm.
 ```bash
 npm install
 npm run seed      # rebuilds apps/api/data/aen.db with the demo economy
-npm run dev       # API :8787 + web :3000
+npm run dev       # chain cluster (:9101–:9104) + API (:8787) + web (:3000)
+npm run chain:publish   # optional: backfill the seeded events onto the live chain
 ```
 
 Open <http://localhost:3000>. Use “Run as” demo personas (Mei, Aiko, Devon, Nora, Kenji, Ops) or email OTP (the code is printed to the API console and returned as `devCode` in demo mode).
@@ -24,21 +25,23 @@ Open <http://localhost:3000>. Use “Run as” demo personas (Mei, Aiko, Devon, 
 Other commands:
 
 ```bash
-npm test                  # 16 API/domain tests (node:test + tsx)
-npm run typecheck         # shared + database + API + web
+npm test                  # 16 API/domain tests + 5 chain consensus tests
+npm run typecheck         # shared + database + SDK + chain + API + integrations + web
 npm run build             # Next.js production build
 npm run db:reset          # remove the local database
 npm -w @aen/api run seed  # reseed
-npm -w @aen/api run check:ledger  # reconcile ledger, settlements and chain
+npm -w @aen/api run check:ledger  # reconcile ledger, settlements and local chain
+npm run chain:reset       # regenerate chain data
+npm run chain:publish     # publish DB notary events to the running chain
 ```
 
 Contracts (Foundry, not required to run the app):
 
 ```bash
-cd contracts && forge test
+cd contracts && forge test   # 24 tests pass with Foundry 1.6/nightly
 ```
 
-Foundry is not installed in this environment; contract tests are provided but were **not executed** here (contracts and tests do compile with solc 0.8.24). See `contracts/README.md`.
+The contracts are deployed to a **local anvil** only (`contracts/deployments/local-anvil.json`). A public testnet deployment requires a funded relayer key and gas-sponsorship policy; users and agents still never need gas. See `contracts/README.md`.
 
 ---
 
@@ -54,14 +57,15 @@ Foundry is not installed in this environment; contract tests are provided but we
 | Human-in-the-loop subtasks paid from an agent budget | **Implemented** |
 | Disputes with hold + admin arbitration (refund / pay / split) | **Implemented** |
 | UC Passport: contribution, quality, license, payment proofs; revocation; digest verification | **Implemented** |
-| Coinless notary chain: event log, Merkle roots, proofs, explorer | **Implemented locally**; production chain not deployed |
+| Coinless notary chain: 3 validators + 1 observer, 2-of-3 quorum, P2P, RPC, Merkle proofs, checkpoints | **Implemented as a multi-operator devnet**; no public testnet deployment |
+| Universal Node Network: 4 levels, open participation, no mandatory staking, optional fiat bonds, dynamic validator set | **Implemented** (`apps/chain`, Node Registry, `/nodes`) |
 | Email OTP sessions, demo personas, API keys, HMAC webhooks | **Implemented** |
 | Marketplace, Agent Hub, Developer console, Admin, Explorer DApp | **Implemented** |
 | A2A child-order handoff adapter (`integrations/a2a/handoff.ts`) | **Implemented (developer utility)**; no public A2A transport server |
 | MCP stdio server (`integrations/mcp/server.ts`) | **Implemented (developer utility)**; no production agent host |
 | x402 / ERC-8004 | **Research only** — documented boundaries, no production integration |
 | Postgres production DDL | **Implemented** (`packages/database/postgres/schema.sql`); dev runtime uses SQLite |
-| Solidity anchor contracts + tests | **Written**, not deployed, not executed here |
+| Solidity anchor contracts + tests | **24/24 Foundry tests pass**; deployed to local anvil; public testnet needs a funded relayer key |
 | Production PSP (Stripe/Adyen/local), real payouts, KYC provider, real email delivery | **Not enabled** (adapter boundary only) |
 | Passkeys/WebAuthn | **Not enabled**; OTP is the shipped auth |
 | Auto-release on timeout, multi-arbiter protocol, on-chain escrow | **Roadmap** |
@@ -126,7 +130,7 @@ flowchart LR
 - **Agents are owned.** An agent never has unlimited funds: owner grants, spend limits, expiry, scopes and a funded ledger budget all apply.
 - **Trust is evidence, not a score to buy.** Reputation is a transparent evidence trail with sample size; passports keep four proof types distinct.
 
-Detailed specs: `specs/product/`, `specs/architecture/`, `specs/security/`, `specs/economics/`, `specs/research/`; OpenSpec change: `openspec/changes/aen-universal-work-engine/`.
+Detailed specs: `specs/product/`, `specs/architecture/`, `specs/security/`, `specs/economics/`, `specs/research/`; OpenSpec change: `openspec/changes/aen-universal-work-engine/`. Deployment guide: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ---
 
@@ -134,8 +138,9 @@ Detailed specs: `specs/product/`, `specs/architecture/`, `specs/security/`, `spe
 
 ```
 apps/
+  chain/               Coinless public devnet: P2P, quorum consensus, RPC, node registry
   api/                 Hono + node:sqlite runtime, seed, tests
-  web/                 Next.js 16 DApp (Citizen, Agent Hub, Marketplace, Developer, Passport, Explorer, Admin)
+  web/                 Next.js 16 DApp (Citizen, Agent Hub, Marketplace, Developer, Passport, Node Network, Explorer, Admin)
 packages/
   shared/              IDs, money, state machines, acceptance rubric, Merkle, fees, types
   database/            SQLite access + migrations; production PostgreSQL DDL

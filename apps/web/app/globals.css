@@ -1,0 +1,356 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* AEN 5.1 — economic observatory tokens. Raw ramps live here only.    */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --canvas: #fbfaf7;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f5f3ee;
+  --inverse: #1c1a17;
+  --text-primary: #1c1a17;
+  --text-secondary: #4a463f;
+  --text-muted: #6f6a60;
+  --text-on-inverse: #fbfaf7;
+  --line-subtle: #ece9e2;
+  --line-default: #ddd9d0;
+  --line-strong: #c3beb3;
+  --line-control: #8c8577;
+  --accent: #059669;
+  --accent-text: #047857;
+  --accent-surface: #ecfdf5;
+  --accent-border: #059669;
+  --positive-solid: #047857;
+  --positive-on: #ffffff;
+  --warn: #f59e0b;
+  --warn-text: #92400e;
+  --warn-surface: #fffbeb;
+  --danger: #ce2c31;
+  --danger-text: #b42318;
+  --danger-surface: #fef2f2;
+  --danger-solid: #ce2c31;
+  --danger-on: #ffffff;
+  --focus: #059669;
+  --scrim: rgba(28, 26, 23, 0.55);
+  --sandbox-stripe: rgba(142, 154, 168, 0.12);
+  --paper-ink: #1c1a17;
+  --e2: 0 24px 48px -16px rgba(28, 26, 23, 0.18), 0 1px 3px rgba(28, 26, 23, 0.08);
+  color-scheme: light;
+}
+
+.theme-dark {
+  --canvas: #08090b;
+  --surface: #0d0f12;
+  --surface-raised: #14171c;
+  --surface-sunken: #060708;
+  --inverse: #edeef0;
+  --text-primary: #edeef0;
+  --text-secondary: #b4bac3;
+  --text-muted: #8a929e;
+  --text-on-inverse: #1c1a17;
+  --line-subtle: #1b1f25;
+  --line-default: #262b33;
+  --line-strong: #3a414b;
+  --line-control: #5f6a78;
+  --accent: #34d399;
+  --accent-text: #6ee7b7;
+  --accent-surface: #05201a;
+  --accent-border: #10b981;
+  --positive-solid: #34d399;
+  --positive-on: #05201a;
+  --warn: #fbbf24;
+  --warn-text: #fcd34d;
+  --warn-surface: #2a2110;
+  --danger: #ff8085;
+  --danger-text: #fca5a5;
+  --danger-surface: #2a1113;
+  --danger-solid: #ff8085;
+  --danger-on: #2a1113;
+  --focus: #34d399;
+  --scrim: rgba(0, 0, 0, 0.7);
+  --sandbox-stripe: rgba(142, 154, 168, 0.14);
+  --paper-ink: #edeef0;
+  --e2: 0 24px 48px -12px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-inverse: var(--inverse);
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-on-inverse: var(--text-on-inverse);
+  --color-line-subtle: var(--line-subtle);
+  --color-line: var(--line-default);
+  --color-line-default: var(--line-default);
+  --color-line-strong: var(--line-strong);
+  --color-line-control: var(--line-control);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-surface: var(--accent-surface);
+  --color-accent-border: var(--accent-border);
+  --color-warn: var(--warn);
+  --color-warn-text: var(--warn-text);
+  --color-warn-surface: var(--warn-surface);
+  --color-danger: var(--danger);
+  --color-danger-text: var(--danger-text);
+  --color-danger-surface: var(--danger-surface);
+  --color-focus: var(--focus);
+  --font-sans: var(--font-geist-sans), "PingFang SC", "Noto Sans SC", "Source Han Sans SC", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), "Sarasa Mono SC", ui-monospace, monospace;
+  --radius-chip: 6px;
+  --radius-control: 10px;
+  --radius-card: 12px;
+  --radius-overlay: 16px;
+  --shadow-e2: var(--e2);
+  --animate-fade-up: fade-up 200ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes wipe-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes trace-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                 */
+/* ------------------------------------------------------------------ */
+
+@layer base {
+  * {
+    border-color: var(--line-default);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--text-primary);
+    font-family: var(--font-geist-sans), "PingFang SC", "Noto Sans SC", "Source Han Sans SC", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    font-feature-settings: "cv11";
+  }
+
+  ::selection {
+    background: var(--accent-surface);
+    color: var(--text-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  /* CJK keeps zero tracking; Latin display tracking is handled per class. */
+  :lang(zh) h1,
+  :lang(zh) h2,
+  :lang(zh) h3 {
+    letter-spacing: 0;
+  }
+
+  table {
+    border-collapse: collapse;
+  }
+
+  /* Grid children may shrink below their min-content; prevent page-wide
+     horizontal overflow from long mixed-language labels. */
+  .grid > * {
+    min-width: 0;
+  }
+
+  button,
+  [role="button"],
+  a {
+    touch-action: manipulation;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Utilities                                                            */
+/* ------------------------------------------------------------------ */
+
+@utility mono {
+  font-family: var(--font-geist-mono), "Sarasa Mono SC", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility nums {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@utility hatch {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0,
+    transparent 6px,
+    var(--sandbox-stripe) 6px,
+    var(--sandbox-stripe) 8px
+  );
+}
+
+@utility hairline {
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--line-default);
+}
+
+@utility card-hover {
+  transition:
+    border-color 120ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@utility measure {
+  max-width: 62ch;
+}
+
+@utility prose-editorial {
+  max-width: 72ch;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+@utility top-rule-jade {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+@utility top-rule-warn {
+  box-shadow: inset 2px 0 0 var(--warn);
+}
+
+@utility top-rule-danger {
+  box-shadow: inset 2px 0 0 var(--danger);
+}
+
+.hero-line {
+  animation: hero-in 320ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.hero-1 {
+  animation-delay: 60ms;
+}
+.hero-2 {
+  animation-delay: 140ms;
+}
+.hero-3 {
+  animation-delay: 220ms;
+}
+.hero-4 {
+  animation-delay: 300ms;
+}
+.hero-5 {
+  animation-delay: 380ms;
+}
+
+.dealt-wipe {
+  animation: wipe-in 400ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.trace-rule {
+  transform-origin: left;
+  animation: trace-draw 220ms linear both;
+}
+
+.reveal-on-scroll {
+  opacity: 1;
+}
+
+@supports (animation-timeline: view()) {
+  .reveal-on-scroll {
+    animation: fade-up 400ms cubic-bezier(0.2, 0, 0, 1) both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dealt-wipe,
+  .trace-rule {
+    animation: none !important;
+    clip-path: none !important;
+    transform: none !important;
+  }
+}
+
+/* Thin, honest scrollbars on data surfaces */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+/* Numeric columns never shift */
+.reserved-money {
+  min-width: 7.5rem;
+  text-align: right;
+}
+
+/* No horizontal scroll for primary content at 320px */
+@media (max-width: 359px) {
+  .app-pad {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}

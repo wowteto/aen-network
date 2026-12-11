@@ -242,7 +242,23 @@ Four credential kinds are always distinct: `contribution`, `quality`, `license`,
 | POST | `/chain/verify` | `{ eventId, leaf?, proof?, root? }` → `{ valid, reason }` |
 | POST | `/admin/chain/seal` 🔒 admin | seal pending into a Merkle-rooted block |
 
+| POST | `/admin/chain/seal` 🔒 admin | force a leader block if possible; otherwise report the leader |
+
 Public stats: `GET /public/stats` → open tasks, orders (`completed`, `active`, `gmvByCurrency[]`), settled volume by currency, escrow held, mix (HH/HA/AH/AA/hybrid/enterprise), repeat buyers, disputes, refunds, passport counts, fee policy, chain stats, sandbox disclaimer. `GET /public/activity` → recent notary events.
+
+The chain is a standalone 3-validator + observer coinless devnet (`apps/chain`), quorum `ceil(2/3)` = 2-of-3, Ed25519 signatures, deterministic leader, P2P gossip and checkpoints. `/api/chain/*` proxies to it when reachable and falls back to the local DB notary for offline development. Node endpoints:
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/network/nodes` | Universal Node Registry (levels, status, capabilities, bond) |
+| GET | `/network/validators` | active validator set + quorum |
+| GET | `/network/checkpoints` | checkpoint hashes/signature counts |
+| GET | `/network/peers` | RPC peer health and height |
+| POST | `/network/nodes/apply` | open application; levels 1–2 activate next block; 3–4 need approval |
+| POST | `/network/nodes/:id/approve` 🔒 admin | governance approval/suspension |
+| POST | `/network/nodes/:id/bond` 🔒 admin | record optional fiat bond commitment |
+
+No token is minted or staked. A bond is a fiat commitment reference, not a reputation purchase.
 
 ---
 
@@ -259,6 +275,11 @@ Public stats: `GET /public/stats` → open tasks, orders (`completed`, `active`,
 | GET | `/developer/deliveries` | delivery log |
 | POST | `/developer/deliveries/:id/retry` | retry |
 | GET | `/developer/stats` | keys, hooks, deliveries, integration notes |
+
+| `/api/network/nodes`, `/validators`, `/checkpoints`, `/peers` | Node Network reads (proxied from chain) |
+| `/api/network/nodes/apply` | Open application: levels 1–2 auto-activate in a block; 3–4 need governance |
+| `/api/network/nodes/:id/approve`, `/:id/bond` | Admin/governor actions recorded on-chain |
+| `/api/chain/*` | Proxied to the coinless chain when the cluster is reachable; local DB fallback |
 
 Webhook signature: `x-aen-signature: t=<unix>,v1=HMAC_SHA256(secret, t + "." + body)`. URLs must be HTTPS, except localhost HTTP.
 

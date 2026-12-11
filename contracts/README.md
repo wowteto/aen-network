@@ -8,6 +8,7 @@ These contracts are the **public commitment layer** for AEN 5.1. They are not a 
 | `PassportRegistry.sol` | Digest-level credentials with four distinct kinds and revocation (no PII) |
 | `SettlementAnchor.sol` | Anchors fiat settlement receipt hashes (no funds move) |
 | `SponsorshipLedger.sol` | Audits relayer-sponsored notary writes and fiat infrastructure fees |
+| `NodeRegistry.sol` | Universal Node Network: levels 1–4, governance approval, optional fiat bond commitments, validator set, checkpoints |
 | `interfaces/IAENNotary.sol` | Anchor interface |
 
 ## Why coinless
@@ -31,16 +32,29 @@ forge test
 
 The tests here are self-contained (minimal `Vm` cheatcode interface, no forge-std dependency).
 
-**Status:** compiled successfully with `solc 0.8.24` (solcjs) including the test contracts. Foundry is not installed in this environment, so `forge test` was **not executed**; the tests are written but unrun. Before deployment: run `forge test`, add fuzz/invariant tests, commission an external audit, and complete legal review of the anchor role and data minimisation.
+**Status:** 24/24 Foundry tests pass (Foundry 1.6 nightly). Contracts are deployed to a local anvil (`contracts/deployments/local-anvil.json`). **Not audited. No public testnet deployment is claimed.** A Base Sepolia deployment requires a funded relayer key and a gas-sponsorship policy; users and agents still never need gas.
 
-## Deployment sketch (not performed)
+Before any public deployment: run the tests, add fuzz/invariant tests, commission an external audit, complete legal review of the anchor role and data minimisation, and verify the relayer/governor key custody.
 
-1. Choose a chain only after payment, compliance and security validation. Do not deploy an L1/L2/rollup prematurely.
-2. Deploy `AENNotary` with the relayer address; keep the relayer key in a KMS/HSM, never in a repository.
-3. Deploy `PassportRegistry` with an issuer that only signs batch digests, not raw claims.
-4. Deploy `SettlementAnchor` with the relayer.
-5. Anchor the off-chain genesis/root, then anchor each sealed batch.
-6. Publish the chain configuration and proof-verification instructions in the Developer docs.
-7. Never put personal data in calldata; only hashes and opaque identifiers.
+## Deployment
+
+Local anvil deployment (already performed, addresses in `deployments/local-anvil.json`):
+
+```bash
+# terminal 1
+anvil --port 8545
+# terminal 2
+PRIVATE_KEY=0x... GOVERNOR=0x... RELAYER=0x... \
+forge script script/Deploy.s.sol --rpc-url http://127.0.0.1:8545 --broadcast
+```
+
+Public testnet (requires a funded operator key; **not performed**):
+
+```bash
+PRIVATE_KEY=0x... GOVERNOR=0x... RELAYER=0x... RPC_URL=https://sepolia.base.org \
+./script/deploy.sh
+```
+
+Gas is paid by the relayer/operator. Users, humans and agents never need a gas coin. A public deployment must be announced as a testnet until audited and legally reviewed. No native token is deployed.
 
 No production deployment exists in this repository. Do not describe testnet activity as revenue.
