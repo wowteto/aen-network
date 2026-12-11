@@ -1,6 +1,8 @@
-# AEN Mobile — Installable PWA (testnet only)
+# AEN Mobile — PWA + Android app (testnet only)
 
-The phone app is a **mobile-first, installable PWA** at **`/m`**. It runs the same API and testnet as the DApp, with no wallet, no token and no funds.
+The phone surface is a **mobile-first, installable PWA** at **`/m`**, and a native **Android shell**
+(`release/AEN-Mobile-5.1.0.apk`) that opens the same surface. It runs the same API and testnet as the
+DApp, with no wallet, no token and no funds.
 
 ## What is included
 
@@ -11,8 +13,28 @@ The phone app is a **mobile-first, installable PWA** at **`/m`**. It runs the sa
 - Service worker (`/sw.js`): navigation network-first with cached `/m` fallback, static asset caching, **no API caching**, no background sync.
 - Safe-area handling for notched phones; 390px and 320px layouts verified without horizontal overflow.
 - Screenshots: `docs/screenshots/mobile-home-390.jpg`, `mobile-node-network-390.jpg`, `mobile-mainnet-certificate-390.jpg`.
+- Android APK: `network.aen.mobile`, minSdk 24, targetSdk 35, version 5.1.0. It adds a server setup
+  screen and an **opt-in Level 1 mobile citizen node**.
 
-## Install on a phone (testnet)
+## Android app + opt-in mobile node
+
+Install `release/AEN-Mobile-5.1.0.apk` (sideload; unknown-sources warning is expected). On first
+launch enter a reachable AEN deployment, e.g. `https://your-aen.example`, and connect. The app loads
+`<server>/m`; there is no baked-in server URL because tunnel URLs are ephemeral.
+
+Open **移动节点 / Mobile Node** to see the citizen-node consent switch. It is **off by default** and
+shows a consent dialog before starting. When enabled it:
+
+- registers the device via `POST /api/network/nodes/apply` (level 1, capabilities `mobile-node`,
+  `task-notifications`, `chain-liveness`);
+- checks chain height and open tasks every 60 seconds;
+- shows a persistent foreground notification, with a **Stop** action;
+- consumes a small amount of network/battery and can be disabled at any time.
+
+It does not sign blocks, run a validator, hold funds, mint tokens or earn rewards. See
+`apps/android/README.md` for build and signing details.
+
+## Install the PWA on a phone (testnet)
 
 1. Deploy the web app behind HTTPS (PWA install requires a secure context; localhost is allowed for development).
 2. On Android Chrome: overflow menu → **Install app** / **Add to home screen**.
@@ -36,13 +58,11 @@ The `/m` install button uses `beforeinstallprompt` when available; otherwise it 
 - No token, no wallet, no gas coin.
 - The node-network view shows the testnet chain (`aen-notary-1`); the isolated mainnet-candidate profile is linked separately at `/mainnet`.
 
-## Native store packaging (not shipped)
+## Native packaging boundaries
 
-A PWA is installable without a store signature. A native `.apk`/`.ipa` needs signing, store review and a push/notification strategy. If required later:
+The Android APK is a signed sideload build, not a store listing. Google Play, FCM push and iOS
+packaging are not part of this build. If a store listing is required later:
 
-- Wrap the same `/m` surface with Capacitor or a WebView shell pointing at the HTTPS deployment.
 - Keep API auth cookie compatibility; do not embed secrets.
 - Use store-compliant disclosure for sandbox/testnet status and AI agents.
 - Do not add wallet or token features merely to satisfy store categories.
-
-No store package is claimed in this build.

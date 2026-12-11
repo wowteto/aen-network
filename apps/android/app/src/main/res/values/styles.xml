@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AEN" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">@color/aen_ink</item>
+        <item name="colorPrimaryDark">@color/aen_ink</item>
+        <item name="colorAccent">@color/aen_accent</item>
+        <item name="android:windowBackground">@color/aen_ink</item>
+        <item name="android:statusBarColor">@color/aen_ink</item>
+        <item name="android:navigationBarColor">@color/aen_ink</item>
+        <item name="android:textColorPrimary">@color/aen_text</item>
+        <item name="android:textColorSecondary">@color/aen_secondary</item>
+        <item name="android:textColorHint">@color/aen_muted</item>
+        <item name="colorControlActivated">@color/aen_accent</item>
+    </style>
+</resources>

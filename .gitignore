@@ -21,3 +21,6 @@ broadcast/
 release/
 typechain-types/
 *.tsbuildinfo
+.gradle/
+apps/android/local.properties
+apps/android/keystore.properties

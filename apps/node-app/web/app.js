@@ -151,6 +151,46 @@ $('stop').addEventListener('click', () => void control('stop'))
 $('restart').addEventListener('click', () => void control('restart'))
 $('refresh').addEventListener('click', () => void load())
 
+$('join').addEventListener('click', async () => {
+  const raw = $('join-package').value.trim()
+  if (!raw) { showBanner('Paste a network package JSON first.', true); return }
+  try {
+    const pkg = JSON.parse(raw)
+    const body = {
+      name: overview?.nodeName,
+      genesis: pkg.genesis,
+      peers: pkg.peers ?? [],
+      validatorKey: pkg.validatorKey ?? null,
+      p2pToken: pkg.p2pToken,
+      rpcKey: pkg.rpcKey,
+    }
+    const response = await fetch('/api/network/join', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    const result = await response.json()
+    if (!response.ok) throw new Error(result.error ?? 'join failed')
+    $('join-result').textContent = `Joined ${result.chainId} as ${result.role}; peers=${result.peers}.`
+    showBanner('Joined network and restarted the local node.', false)
+    $('join-package').value = ''
+    await load()
+  } catch (error) {
+    $('join-result').textContent = error.message
+    showBanner(error.message, true)
+  }
+})
+
+$('export-package').addEventListener('click', async () => {
+  try {
+    const pkg = await getJson('/api/network/package')
+    await navigator.clipboard.writeText(JSON.stringify(pkg, null, 2))
+    showBanner('Network package copied. Share only with operators you trust; it contains no private keys.', false)
+  } catch (error) {
+    showBanner(error.message, true)
+  }
+})
+
 document.querySelectorAll('[data-copy]').forEach((button) => {
   button.addEventListener('click', async () => {
     const target = $(button.dataset.copy)

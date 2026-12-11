@@ -89,6 +89,17 @@
       </section>
 
       <section class="panel">
+        <div class="panel-head"><h2>Join an AEN network</h2><span class="tag">operator package</span></div>
+        <p class="note" style="margin-top:0;margin-bottom:10px">Paste a network package from another operator (genesis + peers + tokens). This app runs a local profile until you join. A validator key is required only if the package is meant to sign blocks; never share private keys.</p>
+        <textarea id="join-package" placeholder='{"genesis":{...},"peers":["https://seed.example"],"p2pToken":"...","rpcKey":"..."}'></textarea>
+        <div class="join-actions">
+          <button id="join" class="primary" type="button">Join / restart node</button>
+          <button id="export-package" class="ghost" type="button">Copy my network package</button>
+        </div>
+        <div id="join-result" class="note"></div>
+      </section>
+
+      <section class="panel">
         <div class="panel-head"><h2>Checkpoints</h2><span class="tag">every 10 blocks</span></div>
         <div id="checkpoints" class="checkpoints"><div class="empty">Loading…</div></div>
         <p class="note">A checkpoint commits a block hash, Merkle root and validator-set hash. Signatures prove the block, not money. There is no token.</p>

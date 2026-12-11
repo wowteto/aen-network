@@ -1,9 +1,12 @@
 import { Hono } from 'hono'
 import { serve } from '@hono/node-server'
 import { execFile } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { AenNode, type NodeConfig } from '@aen/chain/node'
+import { genesisConfigHash } from '@aen/chain/genesis'
+import { hashObject } from '@aen/shared'
+import type { GenesisConfig } from '@aen/chain/types'
 import { configPath, ensureLocalProfile, loadConfig, readValidatorKey, type NodeAppConfig } from './profile.ts'
 
 const appDir = dirname(process.argv[1] ?? process.cwd())
@@ -12,25 +15,29 @@ const adminPortOverride = Number.parseInt(process.env.AEN_NODE_ADMIN_PORT ?? '',
 const noOpen = process.env.AEN_NODE_NO_OPEN === '1'
 
 const profile = ensureLocalProfile(dataDir)
-const config: NodeAppConfig = {
+let config: NodeAppConfig = {
   ...profile.config,
   adminPort: Number.isFinite(adminPortOverride) ? adminPortOverride : profile.config.adminPort,
 }
-const validatorKey = config.level === 'validator' ? readValidatorKey(config) : null
 
-const nodeConfig: NodeConfig = {
-  name: config.nodeName,
-  port: config.chainPort,
-  dataDir: join(dataDir, 'chain'),
-  peers: config.peers,
-  genesisPath: config.genesisPath,
-  p2pToken: config.p2pToken,
-  rpcKey: config.rpcKey,
-  governorKey: config.governorKey,
-  privateKey: validatorKey?.privateKey,
+function buildNode(c: NodeAppConfig): AenNode {
+  const validatorKey = c.level === 'validator' ? readValidatorKey(c) : null
+  const genesis = JSON.parse(readFileSync(c.genesisPath, 'utf8')) as GenesisConfig
+  const nodeConfig: NodeConfig = {
+    name: c.nodeName,
+    port: c.chainPort,
+    dataDir: join(c.dataDir, `chain-${genesis.hash.slice(0, 12)}`),
+    peers: c.peers,
+    genesisPath: c.genesisPath,
+    p2pToken: c.p2pToken,
+    rpcKey: c.rpcKey,
+    governorKey: c.governorKey,
+    privateKey: validatorKey?.privateKey,
+  }
+  return new AenNode(nodeConfig)
 }
 
-const node = new AenNode(nodeConfig)
+let node = buildNode(config)
 const startedAt = Date.now()
 let lastError: string | null = null
 
@@ -66,14 +73,16 @@ app.get('/api/health', (c) => c.json({ ok: true, running: node.running, height: 
 app.get('/api/overview', (c) => {
   const stats = node.state.stats(node.mempool.size)
   const activeValidators = node.state.validators()
+  const currentKey = config.level === 'validator' ? readValidatorKey(config) : null
+  const currentGenesis = JSON.parse(readFileSync(config.genesisPath, 'utf8')) as GenesisConfig
   return c.json({
     nodeName: config.nodeName,
     version: '5.1.0',
     running: node.running,
     role: node.isValidator() ? 'validator' : config.level === 'validator' ? 'observer (key inactive)' : 'observer',
     validatorId: node.validatorId,
-    chainId: profile.genesis.chainId,
-    genesisHash: profile.genesis.hash,
+    chainId: currentGenesis.chainId,
+    genesisHash: currentGenesis.hash,
     profile: config.profile,
     stats,
     validators: activeValidators.map((validator) => ({
@@ -98,7 +107,7 @@ app.get('/api/overview', (c) => {
       level: config.level,
       autoStart: config.autoStart,
       genesisPath: config.genesisPath,
-      validatorKey: validatorKey ? `${validatorKey.validatorId} (local, private key hidden)` : null,
+      validatorKey: currentKey ? `${currentKey.validatorId} (local, private key hidden)` : null,
       peers: config.peers,
     },
   })
@@ -129,6 +138,74 @@ app.post('/api/restart', (c) => {
   } catch (error) {
     lastError = error instanceof Error ? error.message : String(error)
     return c.json({ ok: false, error: lastError }, 500)
+  }
+})
+
+app.get('/api/network/package', (c) => {
+  const currentGenesis = JSON.parse(readFileSync(config.genesisPath, 'utf8')) as GenesisConfig
+  return c.json({
+    packageVersion: 1,
+    chainId: currentGenesis.chainId,
+    genesis: currentGenesis,
+    peers: config.peers,
+    p2pToken: config.p2pToken,
+    rpcKey: config.rpcKey,
+    note: 'Share this package only with operators you trust. It contains public validator keys and local RPC keys, no private keys.',
+  })
+})
+
+app.post('/api/network/join', async (c) => {
+  try {
+    const body = (await c.req.json()) as {
+      name?: string
+      genesis?: GenesisConfig | string
+      peers?: string[]
+      validatorKey?: { validatorId: string; publicKey: string; privateKey: string } | null
+      p2pToken?: string
+      rpcKey?: string
+    }
+    const genesis =
+      typeof body.genesis === 'string'
+        ? (JSON.parse(body.genesis) as GenesisConfig)
+        : body.genesis
+    if (!genesis || !Array.isArray(genesis.nodes)) throw new Error('genesis must contain a nodes array')
+    const expected = genesisConfigHash(genesis)
+    if (genesis.hash && genesis.hash !== expected) throw new Error('genesis hash mismatch')
+    genesis.hash = expected
+    const peers = (body.peers ?? []).map((peer) => peer.trim().replace(/\/$/, '')).filter(Boolean)
+    for (const peer of peers) {
+      if (!/^(http|https):\/\/[a-z0-9.-]+(:[0-9]+)?/.test(peer)) throw new Error(`invalid peer URL: ${peer}`)
+    }
+    const genesisPath = join(dataDir, `network-${genesis.hash.slice(0, 12)}-genesis.json`)
+    writeFileSync(genesisPath, JSON.stringify(genesis, null, 2), 'utf8')
+    let validatorKeyPath: string | null = null
+    if (body.validatorKey) {
+      const key = body.validatorKey
+      if (!key.privateKey || !key.publicKey) throw new Error('validator key needs publicKey and privateKey')
+      const keyPath = join(dataDir, `network-${genesis.hash.slice(0, 12)}-key.json`)
+      writeFileSync(keyPath, JSON.stringify(key, null, 2), 'utf8')
+      validatorKeyPath = keyPath
+    }
+    config = {
+      ...config,
+      nodeName: body.name?.trim() || config.nodeName,
+      profile: 'joined',
+      genesisPath,
+      validatorKeyPath,
+      level: validatorKeyPath ? 'validator' : 'observer',
+      peers,
+      p2pToken: body.p2pToken ?? config.p2pToken,
+      rpcKey: body.rpcKey ?? config.rpcKey,
+    }
+    writeFileSync(configPath(dataDir), JSON.stringify(config, null, 2), 'utf8')
+    node.stop()
+    node = buildNode(config)
+    node.start()
+    lastError = null
+    return c.json({ ok: true, chainId: genesis.chainId, role: node.isValidator() ? 'validator' : 'observer', peers: peers.length })
+  } catch (error) {
+    lastError = error instanceof Error ? error.message : String(error)
+    return c.json({ ok: false, error: lastError }, 400)
   }
 })
 

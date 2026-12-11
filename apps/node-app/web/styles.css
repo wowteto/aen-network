@@ -91,6 +91,9 @@ td code { font-size: 11px; color: var(--secondary); overflow-wrap: anywhere; }
 .checkpoint b { display: block; font-family: var(--mono); font-size: 13px; }
 .checkpoint small { color: var(--muted); font-family: var(--mono); font-size: 9px; overflow-wrap: anywhere; }
 
+textarea { width: 100%; min-height: 130px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--sunken); color: var(--text); padding: 10px 12px; font-family: var(--mono); font-size: 11px; line-height: 1.5; resize: vertical; }
+.join-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
 .banner { margin-top: 12px; border: 1px solid #4a1f23; background: #2a1113; color: #fca5a5; border-radius: 9px; padding: 10px 12px; font-size: 12px; }
 .banner.ok { border-color: #1d4d3c; background: var(--accent-surface); color: var(--accent-text); }
 footer { border-top: 1px solid var(--line); padding: 14px 24px; display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 10px; }

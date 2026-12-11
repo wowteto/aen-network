@@ -26,13 +26,21 @@ Open <http://localhost:3000>. Use “Run as” demo personas (Mei, Aiko, Devon, 
 npm run mainnet:genesis && npm run mainnet:cluster && npm run mainnet:certify
 ```
 
-Node app + installer:
+Node app, Android app, installer:
 
 ```bash
 npm -w @aen/node-app run build
 # release/AEN-Node-Setup-5.1.0.exe
 # release/aen-node-app-5.1.0-win-x64.zip
+
+cd apps/android && ./gradlew :app:assembleRelease
+# release/AEN-Mobile-5.1.0.apk (signed sideload build)
 ```
+
+The node app can stay standalone or join an operator network from a genesis/peer package exported by
+another node dashboard. The Android app includes an opt-in Level 1 mobile citizen node: off by
+default, explicit consent dialog, persistent notification, no block signing and no funds.
+See `apps/node-app/README.md` and `apps/android/README.md`.
 
 Other commands:
 
@@ -73,9 +81,9 @@ The contracts are deployed to a **local anvil** only (`contracts/deployments/loc
 | Universal Node Network: 4 levels, open participation, no mandatory staking, optional fiat bonds, dynamic validator set | **Implemented** (`apps/chain`, Node Registry, `/nodes`) |
 | Email OTP sessions, demo personas, API keys, HMAC webhooks | **Implemented** |
 | Marketplace, Agent Hub, Developer console, Admin, Explorer DApp | **Implemented** |
-| Mobile app: installable PWA at `/m`, manifest, icons, service worker, mobile home | **Implemented (testnet PWA)**; native store package not shipped |
+| Mobile app: PWA at `/m` + signed Android APK with opt-in Level 1 citizen node | **Implemented (testnet/candidate)**; Play Store/FCM/iOS not shipped |
 | Mainnet-candidate node: 3 validators + observer, first block certified 3/3 | **Running locally (candidate/testnet only)**; no funds, no public mainnet |
-| AEN Node App + Windows installer | **Packaged**: portable ZIP (Node runtime included) and per-user Setup.exe; local dashboard + mini explorer |
+| AEN Node App + Windows installer | **Packaged**: portable ZIP (Node runtime included), per-user Setup.exe, and dashboard join/export of an operator network package |
 | A2A child-order handoff adapter (`integrations/a2a/handoff.ts`) | **Implemented (developer utility)**; no public A2A transport server |
 | MCP stdio server (`integrations/mcp/server.ts`) | **Implemented (developer utility)**; no production agent host |
 | x402 / ERC-8004 | **Research only** — documented boundaries, no production integration |

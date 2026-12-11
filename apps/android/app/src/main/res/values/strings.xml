@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AEN</string>
+    <string name="node_title">移动节点 / Mobile Node</string>
+    <string name="setup_title">连接 AEN 网络</string>
+    <string name="setup_body">输入 AEN 部署地址。手机 App 需要连接一个可访问的 AEN 服务器；沙箱与测试网不涉及真实资金。</string>
+    <string name="server_hint">https://your-aen.example</string>
+    <string name="connect">连接</string>
+    <string name="mobile_node">移动节点</string>
+    <string name="change_server">更改服务器</string>
+    <string name="reload">刷新</string>
+    <string name="node_consent">开启移动公民节点</string>
+    <string name="node_consent_body">这是 Level 1 Citizen Node：注册设备、检查链高度、接收适合人类的任务提醒。它不签名区块、不托管资金、不产生代币，也不会在未经你同意时启用。开启后会显示常驻通知，并消耗少量流量与电量；你可随时关闭。</string>
+    <string name="node_enable">启用</string>
+    <string name="node_disable">关闭</string>
+    <string name="node_status">状态</string>
+    <string name="node_open_app">打开 AEN App</string>
+    <string name="node_notice">测试网 / 沙箱 · 无资金 · 无代币</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="aen_ink">#08090B</color>
+    <color name="aen_surface">#0D0F12</color>
+    <color name="aen_raised">#14171C</color>
+    <color name="aen_text">#ECE9E2</color>
+    <color name="aen_secondary">#A9A294</color>
+    <color name="aen_muted">#7D766B</color>
+    <color name="aen_accent">#34D399</color>
+    <color name="aen_accent_text">#6EE7B7</color>
+    <color name="aen_line">#262B33</color>
+    <color name="aen_warn">#FBBF24</color>
+</resources>
