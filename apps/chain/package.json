@@ -3,6 +3,15 @@
   "version": "5.1.0",
   "private": true,
   "type": "module",
+  "main": "./src/node.ts",
+  "exports": {
+    ".": "./src/node.ts",
+    "./node": "./src/node.ts",
+    "./crypto": "./src/crypto.ts",
+    "./genesis": "./src/genesis.ts",
+    "./types": "./src/types.ts",
+    "./state": "./src/state.ts"
+  },
   "scripts": {
     "dev": "tsx src/node.ts",
     "cluster": "tsx scripts/cluster.ts",

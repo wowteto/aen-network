@@ -15,6 +15,7 @@
 | [`../specs/protocol/coinless-notary-chain.md`](../specs/protocol/coinless-notary-chain.md) | Coinless notary protocol: validators, P2P, quorum, Merkle proofs, gas sponsorship |
 | [`../specs/protocol/universal-node-network.md`](../specs/protocol/universal-node-network.md) | Four node levels, open participation, no mandatory staking, optional fiat bonds |
 | [`../apps/chain/README.md`](../apps/chain/README.md) | Runnable chain cluster, RPC/P2P, node registry, trust model |
+| [`../apps/node-app/README.md`](../apps/node-app/README.md) | Node desktop app, portable ZIP, Windows installer, release workflow |
 | [`../specs/rfc/README.md`](../specs/rfc/README.md) | RFC process and template |
 | [`../openspec/changes/aen-universal-work-engine/`](../openspec/changes/aen-universal-work-engine/) | Deliverable 6 — proposal, design, tasks, delta specs |
 | [`../specs/economics/fee-model.md`](../specs/economics/fee-model.md) | Fee arithmetic, cost model, payout/KYC |

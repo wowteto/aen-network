@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AEN Node — Coinless Notary</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <div>
+          <div class="brand-title">AEN NODE</div>
+          <div class="brand-sub">COINLESS NOTARY · LOCAL APP</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="status-pill" class="pill pill-warn">connecting</span>
+        <button id="refresh" class="ghost" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow">LOCAL NODE APP · TESTNET / NO FUNDS</div>
+          <h1>Run a coinless AEN notary node.</h1>
+          <p class="lede">This app runs one node and its local explorer. It has no token, no gas coin, no wallet and no custody. It is not a public mainnet.</p>
+        </div>
+        <div class="controls">
+          <button id="start" class="primary" type="button">Start</button>
+          <button id="stop" class="ghost" type="button">Stop</button>
+          <button id="restart" class="ghost" type="button">Restart</button>
+        </div>
+      </section>
+
+      <section class="stats" id="stats">
+        <div class="stat"><span>Height</span><b id="height">—</b><small>blocks finalized locally</small></div>
+        <div class="stat"><span>Validators</span><b id="validators">—</b><small>quorum <em id="quorum">—</em></small></div>
+        <div class="stat"><span>Notary events</span><b id="events">—</b><small>anchored in blocks</small></div>
+        <div class="stat"><span>Role</span><b id="role">—</b><small id="validator-id">—</small></div>
+        <div class="stat"><span>Mempool</span><b id="mempool">—</b><small>pending events</small></div>
+        <div class="stat"><span>Uptime</span><b id="uptime">—</b><small>local node process</small></div>
+      </section>
+
+      <section class="panel-grid">
+        <article class="panel">
+          <div class="panel-head"><h2>RPC endpoint</h2><span class="tag">local only</span></div>
+          <div class="kv"><span>Chain RPC</span><code id="rpc">—</code><button class="copy" data-copy="rpc" type="button">copy</button></div>
+          <div class="kv"><span>Admin app</span><code id="admin">—</code></div>
+          <div class="kv"><span>Chain ID</span><code id="chain-id">—</code></div>
+          <div class="kv"><span>Genesis</span><code id="genesis">—</code><button class="copy" data-copy="genesis" type="button">copy</button></div>
+          <p class="note">Anyone with this RPC can read blocks and verify Merkle proofs. Bind is 127.0.0.1; do not expose without auth, TLS and an audit.</p>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><h2>Node profile</h2><span class="tag" id="profile-tag">local</span></div>
+          <div class="kv"><span>Name</span><code id="node-name">—</code></div>
+          <div class="kv"><span>Data dir</span><code id="data-dir">—</code></div>
+          <div class="kv"><span>Validator key</span><code id="key-info">—</code></div>
+          <div class="kv"><span>Peers</span><code id="peers">—</code></div>
+          <p class="note" id="no-funds">No funds, no token, no public mainnet. This node only anchors hashes and metadata.</p>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Blocks</h2><span class="tag">last 12</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Height</th><th>Block hash</th><th>Tx</th><th>Signatures</th><th>Proposer</th><th>Time</th></tr></thead>
+            <tbody id="blocks"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel-grid">
+        <article class="panel">
+          <div class="panel-head"><h2>Recent events</h2><span class="tag">hashes only</span></div>
+          <div id="event-list" class="list"><div class="empty">Loading…</div></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h2>Validators</h2><span class="tag">Ed25519</span></div>
+          <div id="validator-list" class="list"><div class="empty">Loading…</div></div>
+          <div class="panel-head sub"><h2>Node levels</h2></div>
+          <div id="node-list" class="list compact"><div class="empty">Loading…</div></div>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Checkpoints</h2><span class="tag">every 10 blocks</span></div>
+        <div id="checkpoints" class="checkpoints"><div class="empty">Loading…</div></div>
+        <p class="note">A checkpoint commits a block hash, Merkle root and validator-set hash. Signatures prove the block, not money. There is no token.</p>
+      </section>
+
+      <div id="banner" class="banner" hidden></div>
+    </main>
+
+    <footer>
+      <span>AEN Node 5.1 · coinless · no funds · candidate/testnet</span>
+      <span id="config-path" class="mono"></span>
+    </footer>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

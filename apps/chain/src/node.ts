@@ -7,9 +7,9 @@ import { ChainState } from './state.ts'
 import { buildCandidate, verifyCandidate, verifySignedBlock, verifyTxs } from './consensus.ts'
 import { loadGenesis, quorumFor, ZERO_HASH } from './genesis.ts'
 import { publicKeyFromPrivate, signHash, validatorIdFor, verifyHash } from './crypto.ts'
-import type { ChainTx, NodeLevel, SignedBlock, Validator, ValidatorSignature } from './types.ts'
+import type { ChainTx, GenesisConfig, NodeLevel, SignedBlock, Validator, ValidatorSignature } from './types.ts'
 
-interface NodeConfig {
+export interface NodeConfig {
   port: number
   peers: string[]
   dataDir: string
@@ -47,7 +47,7 @@ interface PendingProposal {
 
 export class AenNode {
   readonly config: NodeConfig
-  readonly genesis = loadGenesis(readConfig().genesisPath)
+  readonly genesis: GenesisConfig
   readonly state: ChainState
   readonly store: BlockStore
   readonly mempool = new Map<string, ChainTx>()
@@ -58,10 +58,12 @@ export class AenNode {
   private syncTimer?: NodeJS.Timeout
   private produceTimer?: NodeJS.Timeout
   private startedAt = Date.now()
+  private server: { close: (callback?: () => void) => void } | null = null
   private readonly applyRate = new Map<string, number[]>()
 
   constructor(config: NodeConfig = readConfig()) {
     this.config = config
+    this.genesis = loadGenesis(config.genesisPath)
     this.store = new BlockStore(config.dataDir)
     this.state = new ChainState(this.genesis)
     for (const block of this.store.load()) {
@@ -97,8 +99,9 @@ export class AenNode {
   }
 
   start(): void {
+    if (this.server) return
     const app = this.createApp()
-    serve({ fetch: app.fetch, port: this.config.port, hostname: '127.0.0.1' }, () => {
+    this.server = serve({ fetch: app.fetch, port: this.config.port, hostname: '127.0.0.1' }, () => {
       console.log(
         `[chain:${this.config.name}] rpc=http://127.0.0.1:${this.config.port}/rpc height=${this.state.height} ` +
           `validators=${this.state.validators().length} quorum=${this.state.quorum()} localValidator=${this.isValidator()}`,
@@ -106,12 +109,23 @@ export class AenNode {
     })
     this.produceTimer = setInterval(() => void this.produceLoop(), 1000)
     this.syncTimer = setInterval(() => void this.syncFromPeers(), 5000)
+    this.startedAt = Date.now()
     setTimeout(() => void this.syncFromPeers(), 1200)
   }
 
   stop(): void {
     if (this.produceTimer) clearInterval(this.produceTimer)
     if (this.syncTimer) clearInterval(this.syncTimer)
+    this.produceTimer = undefined
+    this.syncTimer = undefined
+    if (this.server) {
+      this.server.close()
+      this.server = null
+    }
+  }
+
+  get running(): boolean {
+    return Boolean(this.server)
   }
 
   private async produceLoop(): Promise<void> {

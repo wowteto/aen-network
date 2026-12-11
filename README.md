@@ -26,6 +26,14 @@ Open <http://localhost:3000>. Use “Run as” demo personas (Mei, Aiko, Devon, 
 npm run mainnet:genesis && npm run mainnet:cluster && npm run mainnet:certify
 ```
 
+Node app + installer:
+
+```bash
+npm -w @aen/node-app run build
+# release/AEN-Node-Setup-5.1.0.exe
+# release/aen-node-app-5.1.0-win-x64.zip
+```
+
 Other commands:
 
 ```bash
@@ -67,6 +75,7 @@ The contracts are deployed to a **local anvil** only (`contracts/deployments/loc
 | Marketplace, Agent Hub, Developer console, Admin, Explorer DApp | **Implemented** |
 | Mobile app: installable PWA at `/m`, manifest, icons, service worker, mobile home | **Implemented (testnet PWA)**; native store package not shipped |
 | Mainnet-candidate node: 3 validators + observer, first block certified 3/3 | **Running locally (candidate/testnet only)**; no funds, no public mainnet |
+| AEN Node App + Windows installer | **Packaged**: portable ZIP (Node runtime included) and per-user Setup.exe; local dashboard + mini explorer |
 | A2A child-order handoff adapter (`integrations/a2a/handoff.ts`) | **Implemented (developer utility)**; no public A2A transport server |
 | MCP stdio server (`integrations/mcp/server.ts`) | **Implemented (developer utility)**; no production agent host |
 | x402 / ERC-8004 | **Research only** — documented boundaries, no production integration |

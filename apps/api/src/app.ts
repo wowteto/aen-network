@@ -29,6 +29,7 @@ export function buildApp(db: Db, options: { quiet?: boolean } = {}) {
       origin: (origin) => {
         if (!origin) return config.webOrigin
         if (origin === config.webOrigin || origin === config.apiUrl) return origin
+        if (config.allowTunnelOrigin && /^https:\/\/([a-z0-9-]+\.)?(trycloudflare\.com|lhr\.life|localhost\.run)$/.test(origin)) return origin
         if (config.demoMode && (/^http:\/\/localhost:3000$/.test(origin) || /^http:\/\/127\.0\.0\.1:3000$/.test(origin))) {
           return origin
         }
@@ -56,6 +57,7 @@ export function buildApp(db: Db, options: { quiet?: boolean } = {}) {
         const allowed =
           origin === config.webOrigin ||
           origin === config.apiUrl ||
+          (config.allowTunnelOrigin && /^https:\/\/([a-z0-9-]+\.)?(trycloudflare\.com|lhr\.life|localhost\.run)$/.test(origin)) ||
           (config.demoMode &&
             (/^http:\/\/localhost:3000$/.test(origin) || /^http:\/\/127\.0\.0\.1:3000$/.test(origin)))
         if (!allowed) {

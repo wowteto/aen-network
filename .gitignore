@@ -18,5 +18,6 @@ Thumbs.db
 artifacts/
 cache/
 broadcast/
+release/
 typechain-types/
 *.tsbuildinfo

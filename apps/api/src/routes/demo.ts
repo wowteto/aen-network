@@ -61,7 +61,7 @@ export function registerDemoRoutes(app: Hono<AppEnv>, db: AppDb) {
         persona.handle,
       )
       return { ...persona, available: Boolean(user), user: user ?? null }
-    })
+    }).filter((persona) => !(config.publicTunnel && persona.user?.role === 'admin'))
     return ok(c, {
       items,
       note: 'Demo personas are seeded sandbox accounts. Signing in does not represent a production identity.',
@@ -88,6 +88,9 @@ export function registerDemoRoutes(app: Hono<AppEnv>, db: AppDb) {
     if (!persona) return c.json({ error: { code: 'persona_not_found', message: 'Unknown demo persona' } }, 404)
     const user = db.get<Record<string, any>>(`SELECT ${USER_SELECT} FROM users WHERE handle = ?`, persona.handle)
     if (!user) return c.json({ error: { code: 'persona_not_seeded', message: 'Run `npm run seed` first' } }, 409)
+    if (config.publicTunnel && user.role === 'admin') {
+      return c.json({ error: { code: 'admin_demo_disabled', message: 'Admin demo login is disabled on the public tunnel' } }, 403)
+    }
     const session = createSession(db, user.id, c.req.header('user-agent') ?? null)
     setSessionCookie(c, session.token)
     return ok(c, { user, persona: persona.id, expiresAt: session.expiresAt })

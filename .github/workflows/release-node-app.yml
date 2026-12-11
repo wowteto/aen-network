@@ -1,0 +1,72 @@
+name: Release AEN Node App
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm -w @aen/chain run typecheck
+      - run: npm -w @aen/node-app run typecheck
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+      - name: Build portable app + installer
+        shell: pwsh
+        env:
+          NSIS_MAKENSIS: C:\Program Files (x86)\NSIS\makensis.exe
+        run: npm -w @aen/node-app run build
+      - name: Checksums
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem release -File | Where-Object { $_.Name -match 'AEN-Node-Setup|aen-node-app' }
+          $lines = foreach ($file in $files) {
+            $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($file.Name)"
+          }
+          $lines | Set-Content release/SHA256SUMS.txt
+          Get-Content release/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aen-node-app-windows
+          path: |
+            release/aen-node-app-*-win-x64.zip
+            release/AEN-Node-Setup-*.exe
+            release/SHA256SUMS.txt
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build-windows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: aen-node-app-windows
+          path: release
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: AEN Node ${{ github.ref_name }}
+          body: |
+            AEN Node app — coinless notary node with a local dashboard.
+
+            - Portable ZIP (includes Node runtime; no install required)
+            - Windows Setup.exe (per-user install, Start Menu shortcut, data preserved on uninstall)
+            - No token, no funds, no custody. This is a candidate/testnet node app.
+            - Verify the SHA256SUMS before running. Unsigned build; SmartScreen may warn.
+          files: |
+            release/aen-node-app-*-win-x64.zip
+            release/AEN-Node-Setup-*.exe
+            release/SHA256SUMS.txt
+          fail_on_unmatched_files: true

@@ -65,4 +65,6 @@ export const config = {
   chainGovernorKey: envString('AEN_CHAIN_GOVERNOR_KEY', 'aen-devnet-governor'),
   chainPublish: envBool('AEN_CHAIN_PUBLISH', true),
   chainProxy: envBool('AEN_CHAIN_PROXY', true),
+  allowTunnelOrigin: envBool('AEN_ALLOW_TUNNEL_ORIGIN', false),
+  publicTunnel: envBool('AEN_PUBLIC_TUNNEL', false),
 }
