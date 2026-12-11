@@ -29,7 +29,7 @@ export const TRANSITIONS: Record<TaskStatus, readonly TaskStatus[]> = {
   draft: ['open', 'cancelled'],
   open: ['quoting', 'cancelled', 'expired'],
   quoting: ['awarded', 'open', 'cancelled', 'expired'],
-  awarded: ['closed'],
+  awarded: ['closed', 'open', 'cancelled'],
   closed: [],
   cancelled: [],
   expired: [],
@@ -37,10 +37,10 @@ export const TRANSITIONS: Record<TaskStatus, readonly TaskStatus[]> = {
 
 export const ORDER_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
   created: ['funded', 'cancelled'],
-  funded: ['in_progress', 'cancelled'],
-  in_progress: ['delivered', 'cancelled'],
-  delivered: ['verified', 'in_progress'],
-  verified: ['completed', 'in_progress'],
+  funded: ['in_progress', 'cancelled', 'refunded'],
+  in_progress: ['delivered', 'refunded'],
+  delivered: ['verified', 'in_progress', 'refunded'],
+  verified: ['completed', 'in_progress', 'refunded'],
   completed: [],
   cancelled: ['refunded'],
   refunded: [],

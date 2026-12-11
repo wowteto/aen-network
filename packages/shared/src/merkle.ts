@@ -1,8 +1,6 @@
-import { createHash } from 'node:crypto'
+import { sha256Hex } from './hash.ts'
 
-export function sha256Hex(input: string | Buffer): string {
-  return createHash('sha256').update(input).digest('hex')
-}
+export { sha256Hex }
 
 /** Deterministic JSON, so the same claim always produces the same digest. */
 export function canonicalJson(value: unknown): string {

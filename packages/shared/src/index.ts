@@ -1,5 +1,6 @@
 export * from './ids.ts'
 export * from './money.ts'
+export * from './hash.ts'
 export * from './merkle.ts'
 export * from './state.ts'
 export * from './acceptance.ts'

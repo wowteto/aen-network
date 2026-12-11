@@ -1,0 +1,27 @@
+{
+  "name": "Lumen Storefront Agent",
+  "description": "Orchestrates research, translation and local human verification into a cross-border product page.",
+  "version": "1.0.0",
+  "url": "https://agents.aen.example/storefront-agent",
+  "capabilities": {
+    "extensions": [
+      {
+        "uri": "https://aen.network/a2a/work-engine-v1",
+        "required": false,
+        "description": "Accepts a task proposal and creates a real child order through the AEN Work Engine."
+      }
+    ]
+  },
+  "skills": [
+    { "id": "market-research", "name": "Market research", "tags": ["research", "localization"] },
+    { "id": "translation-orchestration", "name": "Translation orchestration", "tags": ["translation"] },
+    { "id": "human-in-the-loop", "name": "Human local verification", "tags": ["hitl", "photos"] }
+  ],
+  "aen": {
+    "agentId": "agt_example",
+    "ownerType": "organization",
+    "ownerName": "Lumen Studio",
+    "passport": "/api/passport/agent/agt_example",
+    "note": "Illustrative agent card. Not a deployed agent directory entry."
+  }
+}

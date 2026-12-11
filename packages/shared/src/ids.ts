@@ -1,10 +1,9 @@
-import { randomBytes } from 'node:crypto'
-
 const ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz'
 
-/** Prefixed, collision-resistant identifiers for every protocol entity. */
+/** Prefixed, collision-resistant identifiers for every protocol entity (browser + Node). */
 export function newId(prefix: string, size = 16): string {
-  const bytes = randomBytes(size)
+  const bytes = new Uint8Array(size)
+  globalThis.crypto.getRandomValues(bytes)
   let out = ''
   for (let i = 0; i < size; i += 1) {
     out += ALPHABET[(bytes[i] ?? 0) % 32]
@@ -30,6 +29,9 @@ export const ID_PREFIX = {
   paymentIntent: 'pi',
   settlement: 'stl',
   dispute: 'dsp',
+  dependency: 'dep',
+  evidence: 'evd',
+  ledgerEntry: 'led',
   reputation: 'rep',
   credential: 'cred',
   block: 'blk',

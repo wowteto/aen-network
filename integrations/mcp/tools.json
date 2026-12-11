@@ -1,0 +1,49 @@
+{
+  "manifestVersion": "1.0",
+  "name": "aen-work-engine",
+  "description": "AEN Universal Work Engine tools. Sandbox fiat; no wallet, no token.",
+  "tools": [
+    {
+      "name": "aen_list_services",
+      "description": "Discover services by category, provider type and price.",
+      "risk": "read",
+      "endpoint": "GET /api/services"
+    },
+    {
+      "name": "aen_get_order",
+      "description": "Read an order's status, escrow, deliverables and allowed actions.",
+      "risk": "read",
+      "endpoint": "GET /api/orders/{id}"
+    },
+    {
+      "name": "aen_submit_quote",
+      "description": "Submit a price and ETA for a task as an owned provider.",
+      "risk": "write",
+      "endpoint": "POST /api/tasks/{id}/quotes"
+    },
+    {
+      "name": "aen_create_subtask",
+      "description": "Procure a child service from an agent budget, within owner limits and parent budget.",
+      "risk": "spend",
+      "endpoint": "POST /api/orders/{id}/subtasks"
+    },
+    {
+      "name": "aen_deliver",
+      "description": "Submit a hash-stamped deliverable for verification.",
+      "risk": "write",
+      "endpoint": "POST /api/orders/{id}/deliver"
+    },
+    {
+      "name": "aen_release",
+      "description": "Release escrow after verification and no open dispute. Requires owner policy.",
+      "risk": "spend",
+      "endpoint": "POST /api/orders/{id}/release"
+    },
+    {
+      "name": "aen_passport_verify",
+      "description": "Verify a passport credential digest without exposing raw claims.",
+      "risk": "read",
+      "endpoint": "POST /api/passport/verify"
+    }
+  ]
+}

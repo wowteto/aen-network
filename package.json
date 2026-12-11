@@ -16,10 +16,12 @@
     "dev:api": "npm -w @aen/api run dev",
     "dev:web": "npm -w @aen/web run dev",
     "build": "npm -w @aen/web run build",
-    "typecheck": "npm -w @aen/shared run typecheck && npm -w @aen/database run typecheck && npm -w @aen/api run typecheck && npm -w @aen/web run typecheck",
+    "typecheck": "npm -w @aen/shared run typecheck && npm -w @aen/database run typecheck && npm -w @aen/sdk run typecheck && npm -w @aen/api run typecheck && tsc --noEmit -p integrations/tsconfig.json && npm -w @aen/web run typecheck",
     "test": "npm -w @aen/api run test",
     "seed": "npm -w @aen/api run seed",
     "db:reset": "npm -w @aen/api run db:reset",
+    "contracts:test": "cd contracts && forge test",
+    "contracts:build": "cd contracts && forge build",
     "start": "concurrently -n api,web -c cyan,magenta \"npm -w @aen/api run start\" \"npm -w @aen/web run start\""
   },
   "devDependencies": {
