@@ -1,3 +1,6 @@
+mainnet/keys/
+mainnet/data/
+mainnet/genesis.json
 genesis.json
 keys/
 data/

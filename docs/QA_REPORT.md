@@ -31,9 +31,24 @@ Verified through the in-app browser:
 - `/workspace`, `/orders`, `/orders/[id]` as demo roles (agent order, four status machines, actions driven by `can`).
 - `/nodes`: 4 level cards, validator set 3 / quorum 2, node registry 7 entries, checkpoints, sandbox/no-token labels, sign-in-gated application form.
 - `/explorer`: chain id, height, validator quorum, checkpoints, validator set, event list and proof tools.
+- `/m`: mobile app at a real **390px/844px** viewport (Edge CDP): mobile home, persona entry, open tasks, chain strip, install card, bottom nav; `scrollWidth = 390`, **no horizontal overflow**, no console errors.
+- `/mainnet`: mainnet-candidate certificate renders at 390px: chain ID, block 1 hashes, 3/3 signatures, validator public keys, attestations, verification commands; no overflow.
+- `/nodes`, `/tasks`, `/marketplace`, `/workspace`, `/explorer` at 390px: no horizontal overflow, no console errors.
+- PWA: `/manifest.webmanifest` 200 with standalone/start_url `/m`/icons, `/icons/icon-192.png` 200 as image/png, service worker registered.
 - Console: no runtime errors after login; no 5xx responses during page loads.
 
+Mobile screenshots: `docs/screenshots/mobile-home-390.jpg`, `mobile-node-network-390.jpg`, `mobile-mainnet-certificate-390.jpg`.
+
 The first render of `/nodes` briefly shows zero counts while queries resolve; skeletons/loading states cover it.
+
+## Mainnet-candidate first block
+
+- Isolated profile `aen-mainnet-candidate-1` on `:9201–:9204`, 3 active validators, quorum 2.
+- Block 1 (heartbeat) produced by `val_9411d44b67d33004`, `3/3` signatures, validator set hash present.
+- First-block certificate signed by all three validators and verified before writing:
+  `apps/chain/deployments/mainnet-candidate/first-block-certificate.json`
+- Public genesis with no-funds boundary: `apps/chain/deployments/mainnet-candidate/genesis.json`
+- Web certificate view `/mainnet`; RPC localhost only; no funds, no token, no public mainnet claim.
 
 ## Not verified / not delivered
 

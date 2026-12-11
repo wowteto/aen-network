@@ -7,6 +7,9 @@
     "dev": "tsx src/node.ts",
     "cluster": "tsx scripts/cluster.ts",
     "genesis": "tsx scripts/genesis.ts",
+    "mainnet:genesis": "tsx scripts/mainnet-genesis.ts",
+    "mainnet:cluster": "tsx scripts/mainnet-cluster.ts",
+    "mainnet:certify": "tsx scripts/certify-first-block.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "node --import tsx --test --test-reporter=spec tests/consensus.test.ts"
   },

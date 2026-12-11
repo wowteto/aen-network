@@ -26,7 +26,7 @@ const messages: Record<string, Entry> = {
   'nav.home': { zh: '首页', en: 'Home' },
   'nav.me': { zh: '我', en: 'Me' },
   'nav.work': { zh: '工作', en: 'Work' },
-  'nav.trust': { zh: '信任', en: 'Trust' },
+  'nav.trust': { zh: '信任 / 网络', en: 'Trust / Network' },
   'nav.build': { zh: '构建', en: 'Build' },
   'nav.ops': { zh: '运营', en: 'Operations' },
 

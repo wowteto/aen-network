@@ -92,13 +92,15 @@ export default function ExplorerPage() {
       key: 'events',
       header: lang === 'zh' ? '区块活动' : 'Activity',
       render: (block) => block.eventCount > 0 ? (
-        <span className="text-[12px] text-primary">{block.eventCount} {lang === 'zh' ? '个事件' : 'events'}</span>
+        <span className="text-[12px] text-primary">{block.eventCount} {lang === 'zh' ? '个通知事件' : 'notary events'}</span>
+      ) : (block.txCount ?? 0) > 0 ? (
+        <StatusChip tone="neutral" label={`${lang === 'zh' ? '无通知事件' : 'No notary events'} · ${block.txCount} tx`} showIcon={false} />
       ) : (
         <StatusChip tone="inert" label={lang === 'zh' ? '心跳区块 · 无事件' : 'Heartbeat · 0 events'} showIcon={false} />
       ),
     },
     { key: 'proposer', header: lang === 'zh' ? '提议者' : 'Proposer', render: (block) => block.proposer ? (validatorById.get(block.proposer)?.name ?? <Ref value={block.proposer} />) : <span className="text-[11px] text-muted">—</span> },
-    { key: 'signatures', header: lang === 'zh' ? '签名' : 'Signatures', align: 'right', render: (block) => <span className="mono text-[12px] text-primary" title={`${quorum} ${lang === 'zh' ? '签名法定' : 'signatures for quorum'}`}>{block.signatures?.length ?? '—'} sig</span> },
+    { key: 'signatures', header: lang === 'zh' ? '签名' : 'Signatures', align: 'right', render: (block) => <span className="mono text-[12px] text-primary" title={`${quorum} ${lang === 'zh' ? '签名法定' : 'signatures for quorum'}`}>{block.signatures?.length ?? '—'} {lang === 'zh' ? '签名' : 'sig'}</span> },
     { key: 'hash', header: lang === 'zh' ? '区块哈希' : 'Hash', hideOnCard: true, render: (block) => <Hash value={block.hash} /> },
     { key: 'merkle', header: 'Merkle', hideOnCard: true, render: (block) => <Hash value={block.merkleRoot} /> },
     { key: 'set', header: lang === 'zh' ? '验证者集哈希' : 'Validator-set hash', hideOnCard: true, render: (block) => block.validatorSetHash ? <Hash value={block.validatorSetHash} /> : <span className="text-muted">—</span> },
@@ -124,10 +126,12 @@ export default function ExplorerPage() {
       />
 
       {chainWarning || chainUnavailable ? (
-        <InlineNotice tone="warn" title={lang === 'zh' ? '链集群未运行 — 当前显示归档账本' : 'Chain cluster is not running — showing archived ledger'}>
-          {lang === 'zh'
-            ? '9101–9104 的实时链不可达。区块、事件与证明可能来自 API 的归档回退；启动 npm run dev:chain 后刷新，验证者与检查点面板会恢复。'
-            : 'The live chain on 9101–9104 is unreachable. Blocks, events and proofs may come from the API archive fallback. Start npm run dev:chain and refresh to restore validators and checkpoints.'}
+        <InlineNotice tone="warn" title={chainLive ? (lang === 'zh' ? '验证者与检查点端点不可用' : 'Validator and checkpoint endpoints unavailable') : (lang === 'zh' ? '链集群未运行 — 当前显示归档账本' : 'Chain cluster is not running — showing archived ledger')}>
+          {chainLive
+            ? lang === 'zh' ? '区块与事件仍可读取，但验证者集合或检查点返回 chain_unavailable。刷新或检查链集群后再试。' : 'Blocks and events remain readable, but the validator set or checkpoints returned chain_unavailable. Refresh or inspect the chain cluster.'
+            : lang === 'zh'
+              ? '9101–9104 的实时链不可达。区块、事件与证明可能来自 API 的归档回退；启动 npm run dev:chain 后刷新，验证者与检查点面板会恢复。'
+              : 'The live chain on 9101–9104 is unreachable. Blocks, events and proofs may come from the API archive fallback. Start npm run dev:chain and refresh to restore validators and checkpoints.'}
           <span className="mono mt-1 block text-[11px] text-muted">npm run dev:chain</span>
         </InlineNotice>
       ) : null}
@@ -243,7 +247,7 @@ export default function ExplorerPage() {
                     <div className="mono text-[10px] text-muted">{formatDateTime(checkpoint.timestamp, lang)}</div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="mono text-[11px] text-muted">{checkpoint.signatures}/{validatorCount} sig · {checkpoint.txCount} tx</span>
+                    <span className="mono text-[11px] text-muted">{checkpoint.signatures} {lang === 'zh' ? '签名' : 'sig'} · {checkpoint.txCount} tx</span>
                     <button type="button" onClick={() => setSelectedHeight(checkpoint.height)} className="inline-flex min-h-9 items-center gap-1 text-[11px] text-secondary underline underline-offset-2 hover:text-primary">
                       {lang === 'zh' ? '查看区块' : 'View block'} <ArrowRight size={11} aria-hidden="true" />
                     </button>
@@ -325,7 +329,7 @@ export default function ExplorerPage() {
               cardTitle={(block) => (
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="mono">BLOCK {String(block.height).padStart(5, '0')}</span>
-                  <span className="text-[11px] font-normal text-muted">{block.signatures?.length ?? '—'} sig · {block.eventCount > 0 ? `${block.eventCount} events` : 'heartbeat'}</span>
+                  <span className="text-[11px] font-normal text-muted">{block.signatures?.length ?? '—'} {lang === 'zh' ? '签名' : 'sig'} · {block.eventCount > 0 ? `${block.eventCount} ${lang === 'zh' ? '事件' : 'events'}` : (block.txCount ?? 0) > 0 ? `${block.txCount} tx` : (lang === 'zh' ? '心跳' : 'heartbeat')}</span>
                   {block.validatorSetHash ? <span className="mono text-[10px] font-normal text-muted">set {shortRef(block.validatorSetHash)}</span> : null}
                 </span>
               )}
@@ -491,8 +495,10 @@ export default function ExplorerPage() {
               </div>
             </div>
             {blockDetail.data.eventCount === 0 ? (
-              <InlineNotice tone="info" title={lang === 'zh' ? '心跳区块，没有事件' : 'Heartbeat block, no events'}>
-                {lang === 'zh' ? '链每 3 秒产出一个区块。这个区块为空，不代表有活动发生；空的默克尔根由链的固定空集根表示。' : 'The chain produces a block about every 3 seconds. This block is empty; it does not imply activity. The empty Merkle root is the chain’s fixed empty-set root.'}
+              <InlineNotice tone="info" title={(blockDetail.data.txCount ?? 0) > 0 ? (lang === 'zh' ? '这个区块没有通知事件' : 'No notary events in this block') : (lang === 'zh' ? '心跳区块，没有事件' : 'Heartbeat block, no events')}>
+                {(blockDetail.data.txCount ?? 0) > 0
+                  ? lang === 'zh' ? `这个区块承载了 ${blockDetail.data.txCount} 个链上事务，但没有通知事件。它可能包含节点注册表变更。` : `This block carries ${blockDetail.data.txCount} chain transactions but no notary events. It may contain node registry changes.`
+                  : lang === 'zh' ? '链每 3 秒产出一个区块。这个区块为空，不代表有活动发生；空的默克尔根由链的固定空集根表示。' : 'The chain produces a block about every 3 seconds. This block is empty; it does not imply activity. The empty Merkle root is the chain’s fixed empty-set root.'}
               </InlineNotice>
             ) : null}
             <div>

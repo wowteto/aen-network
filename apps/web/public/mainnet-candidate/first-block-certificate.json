@@ -1,0 +1,83 @@
+{
+  "certificateVersion": 1,
+  "network": "AEN Notary Mainnet Candidate",
+  "chainId": "aen-mainnet-candidate-1",
+  "status": "candidate-testnet-only",
+  "funds": {
+    "custody": false,
+    "token": null,
+    "note": "No user funds, no token, no public mainnet. This node network only anchors hashes and events."
+  },
+  "genesis": {
+    "hash": "939b5240de77f0d0b2277014b4cf45e7552d1d9f1562848f6e65b4cbf6d57dcf",
+    "createdAt": "2026-12-11T11:01:09.089Z",
+    "quorum": 2
+  },
+  "firstBlock": {
+    "height": 1,
+    "hash": "c7f814eeb70f263e881cca88ad36a02cd4facfdd703a9dec0a0f4e969f6502cf",
+    "prevHash": "a455da468866fc5c1a168ef646de4f4f89d0a8784a4129e18857aff0c2c1a735",
+    "merkleRoot": "f2f065e8d620d3487be300e3bbf204fab33d34e1bcbaac895d8382c76c7edad4",
+    "validatorSetHash": "6dabb6c440a402e9d1b1ac6236de6fabecf887dab2cd551dd9a501541e026b6c",
+    "proposer": "val_9411d44b67d33004",
+    "timestamp": "2026-12-11T11:01:19.952Z",
+    "txCount": 0,
+    "signatures": [
+      "val_9411d44b67d33004",
+      "val_41987db090baa05d",
+      "val_ec71d06d01b91360"
+    ]
+  },
+  "validators": [
+    {
+      "validatorId": "val_41987db090baa05d",
+      "nodeId": "nd_mc_validator_beta",
+      "name": "AEN Mainnet Candidate Beta",
+      "publicKey": "MCowBQYDK2VwAyEABQ8oNS4lYA0dx2gNTurIPbrb9M03w4Nl7uTC19Hlwb4="
+    },
+    {
+      "validatorId": "val_9411d44b67d33004",
+      "nodeId": "nd_mc_validator_alpha",
+      "name": "AEN Mainnet Candidate Alpha",
+      "publicKey": "MCowBQYDK2VwAyEArbMnNwxZ5LRKdPRsK8uYFJWVao7HxARuNU9p0K52b5E="
+    },
+    {
+      "validatorId": "val_ec71d06d01b91360",
+      "nodeId": "nd_mc_validator_gamma",
+      "name": "AEN Mainnet Candidate Gamma",
+      "publicKey": "MCowBQYDK2VwAyEA2aY4Lg85HanLOyLwnpN/8l/aQm3B4X6qtQfkgOLIZkU="
+    }
+  ],
+  "rpcUrls": [
+    "http://127.0.0.1:9201/rpc",
+    "http://127.0.0.1:9202/rpc",
+    "http://127.0.0.1:9203/rpc",
+    "http://127.0.0.1:9204/rpc"
+  ],
+  "verification": {
+    "blockEndpoint": "http://127.0.0.1:9201/rpc/blocks/1/raw",
+    "validatorsEndpoint": "http://127.0.0.1:9201/rpc/validators",
+    "steps": [
+      "Fetch block 1 and the active validator set.",
+      "Check header height, prevHash, Merkle root and proposer.",
+      "Verify each Ed25519 signature against the validator public key.",
+      "Check signature count >= ceil(2/3 * validators)."
+    ]
+  },
+  "issuedAt": "2026-12-11T11:06:51.583Z",
+  "hash": "0b7c521c76235d910505d2e8a44d756cc0d573b7ab7fa393263cfcd7f8c95d17",
+  "attestations": [
+    {
+      "validatorId": "val_9411d44b67d33004",
+      "signature": "8mptIXDzRljzzOsCiaqokwiCgGTviPc8ERhH/pdyGKoV0IX8TVJVfOCZNLV0J6aWwoGWfjQCjqWmY07mg9HzDQ=="
+    },
+    {
+      "validatorId": "val_41987db090baa05d",
+      "signature": "6IXl2vkJEqVGUWnFD2RGy9Do4NTTkYSO57ozObHtw/5ABWNIy1qw6hBl1BIF6cPClSa2TDCMHa2ZiyJ9GGdwDg=="
+    },
+    {
+      "validatorId": "val_ec71d06d01b91360",
+      "signature": "Dt90t5R7AYpwFjnbb0hMKLaaWRPluxLvqN3lQiZKq2EDhTLMG08mV9iCXu/dlfIQW7ziT7cVOPO4QiifeQuuBw=="
+    }
+  ]
+}

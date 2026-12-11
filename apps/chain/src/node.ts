@@ -468,6 +468,12 @@ export class AenNode {
       if (!block) return c.json({ error: { code: 'block_not_found', message: 'Block not found' } }, 404)
       return c.json(block)
     })
+    app.get('/rpc/blocks/:height/raw', (c) => {
+      const height = Number.parseInt(c.req.param('height'), 10)
+      const block = this.state.getRawBlock(height)
+      if (!block) return c.json({ error: { code: 'block_not_found', message: 'Block not found' } }, 404)
+      return c.json(block)
+    })
     app.get('/rpc/events', (c) =>
       c.json({
         items: this.state.listEvents({

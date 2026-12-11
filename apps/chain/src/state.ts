@@ -284,6 +284,11 @@ export class ChainState {
     }
   }
 
+  getRawBlock(height: number): SignedBlock | null {
+    if (height === 0) return this.genesisBlock
+    return this.blocks.find((item) => item.header.height === height) ?? null
+  }
+
   registry(): NodeRecord[] {
     return [...this.nodes.values()].sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
   }

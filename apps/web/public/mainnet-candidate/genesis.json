@@ -1,0 +1,126 @@
+{
+  "chainId": "aen-mainnet-candidate-1",
+  "protocol": "AEN Notary Chain 1.0 (Mainnet Candidate)",
+  "createdAt": "2026-12-11T11:01:09.089Z",
+  "blockIntervalMs": 2000,
+  "checkpointEvery": 10,
+  "produceEmptyBlocks": true,
+  "nodes": [
+    {
+      "id": "nd_mc_validator_alpha",
+      "name": "AEN Mainnet Candidate Alpha",
+      "operator": "AEN Foundation",
+      "level": 3,
+      "status": "active",
+      "publicKey": "MCowBQYDK2VwAyEArbMnNwxZ5LRKdPRsK8uYFJWVao7HxARuNU9p0K52b5E=",
+      "validatorId": "val_9411d44b67d33004",
+      "capabilities": [
+        "consensus",
+        "verify-delivery",
+        "checkpoint-signing"
+      ],
+      "appliedAt": "2026-12-11T11:01:09.089Z",
+      "source": "genesis"
+    },
+    {
+      "id": "nd_mc_validator_beta",
+      "name": "AEN Mainnet Candidate Beta",
+      "operator": "OpenNotary Collective",
+      "level": 3,
+      "status": "active",
+      "publicKey": "MCowBQYDK2VwAyEABQ8oNS4lYA0dx2gNTurIPbrb9M03w4Nl7uTC19Hlwb4=",
+      "validatorId": "val_41987db090baa05d",
+      "capabilities": [
+        "consensus",
+        "verify-credentials"
+      ],
+      "appliedAt": "2026-12-11T11:01:09.089Z",
+      "source": "genesis"
+    },
+    {
+      "id": "nd_mc_validator_gamma",
+      "name": "AEN Mainnet Candidate Gamma",
+      "operator": "Independent Operator",
+      "level": 3,
+      "status": "active",
+      "publicKey": "MCowBQYDK2VwAyEA2aY4Lg85HanLOyLwnpN/8l/aQm3B4X6qtQfkgOLIZkU=",
+      "validatorId": "val_ec71d06d01b91360",
+      "capabilities": [
+        "consensus",
+        "indexing"
+      ],
+      "appliedAt": "2026-12-11T11:01:09.089Z",
+      "source": "genesis"
+    },
+    {
+      "id": "nd_mc_service_runtime",
+      "name": "Mainnet Candidate Service Runtime",
+      "operator": "AEN Foundation",
+      "level": 2,
+      "status": "active",
+      "capabilities": [
+        "agent-runtime",
+        "api",
+        "compute"
+      ],
+      "appliedAt": "2026-12-11T11:01:09.089Z",
+      "source": "genesis"
+    },
+    {
+      "id": "nd_mc_citizen_cell",
+      "name": "Candidate Citizen Cell",
+      "operator": "Community",
+      "level": 1,
+      "status": "active",
+      "capabilities": [
+        "human-verification",
+        "data-feedback"
+      ],
+      "appliedAt": "2026-12-11T11:01:09.089Z",
+      "source": "genesis"
+    },
+    {
+      "id": "nd_mc_infrastructure",
+      "name": "Mainnet Candidate Indexer",
+      "operator": "AEN Foundation",
+      "level": 4,
+      "status": "active",
+      "capabilities": [
+        "rpc",
+        "indexing",
+        "explorer",
+        "archive"
+      ],
+      "appliedAt": "2026-12-11T11:01:09.089Z",
+      "source": "genesis"
+    },
+    {
+      "id": "nd_mc_validator_candidate",
+      "name": "OpenNotary Candidate 01",
+      "operator": "Community Operator",
+      "level": 3,
+      "status": "applied",
+      "publicKey": "MCowBQYDK2VwAyEAAIU7X5EuaJrKdJU1ODH9zLJ0ZTwbsNYvpuSRRX4BKJc=",
+      "validatorId": "val_92b4a73bb71f6f73",
+      "capabilities": [
+        "consensus",
+        "delivery-verification"
+      ],
+      "bond": {
+        "amountMinor": 50000,
+        "currency": "USD",
+        "referenceHash": null,
+        "status": "declared"
+      },
+      "appliedAt": "2026-12-11T11:01:09.089Z",
+      "source": "genesis"
+    }
+  ],
+  "hash": "939b5240de77f0d0b2277014b4cf45e7552d1d9f1562848f6e65b4cbf6d57dcf",
+  "status": "candidate-testnet-only",
+  "funds": {
+    "custody": false,
+    "token": null,
+    "note": "No funds, no token, no public mainnet claim."
+  }
+}

@@ -316,10 +316,15 @@ export function PassportCredentialCard({
 export function ChainBlockCard({ block, onClick }: { block: ChainBlock; onClick?: () => void }) {
   const { lang } = useI18n()
   const signatureCount = block.signatures?.length ?? 0
+  const activity = block.eventCount > 0
+    ? `${block.eventCount} notary events`
+    : (block.txCount ?? 0) > 0
+      ? `no notary events, ${block.txCount} chain transactions`
+      : 'heartbeat block, no events'
   return (
     <article
       className="rounded-[12px] border border-line bg-surface"
-      aria-label={`${lang === 'zh' ? '区块' : 'Block'} ${block.height}, ${block.eventCount > 0 ? `${block.eventCount} events` : 'heartbeat block, no events'}, ${signatureCount} signatures, 0 gas, 0 token`}
+      aria-label={`${lang === 'zh' ? '区块' : 'Block'} ${block.height}, ${activity}, ${signatureCount} signatures, 0 gas, 0 token`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2 px-4 pt-4">
         <div>
@@ -341,6 +346,12 @@ export function ChainBlockCard({ block, onClick }: { block: ChainBlock; onClick?
           <span className="text-muted">merkle</span>
           <Hash value={block.merkleRoot} />
         </div>
+        {block.validatorSetHash ? (
+          <div className="flex items-baseline justify-between gap-3 text-[12px]">
+            <span className="text-muted">{lang === 'zh' ? '验证者集' : 'validator set'}</span>
+            <Hash value={block.validatorSetHash} />
+          </div>
+        ) : null}
         {block.proposer ? (
           <div className="flex items-baseline justify-between gap-3 text-[12px]">
             <span className="text-muted">{lang === 'zh' ? '提议者' : 'proposer'}</span>
@@ -350,7 +361,9 @@ export function ChainBlockCard({ block, onClick }: { block: ChainBlock; onClick?
       </div>
       <div className="mt-3 px-4 text-[12px] leading-5 text-muted">
         {block.eventCount > 0 ? (
-          <span><span className="mono">{block.eventCount}</span> {lang === 'zh' ? '个事件' : 'events'}</span>
+          <span><span className="mono">{block.eventCount}</span> {lang === 'zh' ? '个通知事件' : 'notary events'}</span>
+        ) : (block.txCount ?? 0) > 0 ? (
+          <span>{lang === 'zh' ? '没有通知事件' : 'No notary events'} · <span className="mono">{block.txCount}</span> tx</span>
         ) : (
           <span>{lang === 'zh' ? '心跳区块 · 没有事件' : 'Heartbeat block · no events'}</span>
         )}

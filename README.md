@@ -20,7 +20,11 @@ npm run dev       # chain cluster (:9101–:9104) + API (:8787) + web (:3000)
 npm run chain:publish   # optional: backfill the seeded events onto the live chain
 ```
 
-Open <http://localhost:3000>. Use “Run as” demo personas (Mei, Aiko, Devon, Nora, Kenji, Ops) or email OTP (the code is printed to the API console and returned as `devCode` in demo mode).
+Open <http://localhost:3000>. Use “Run as” demo personas (Mei, Aiko, Devon, Nora, Kenji, Ops) or email OTP (the code is printed to the API console and returned as `devCode` in demo mode). Phone app: <http://localhost:3000/m> (installable PWA). Mainnet-candidate certificate: <http://localhost:3000/mainnet>.
+
+```bash
+npm run mainnet:genesis && npm run mainnet:cluster && npm run mainnet:certify
+```
 
 Other commands:
 
@@ -61,6 +65,8 @@ The contracts are deployed to a **local anvil** only (`contracts/deployments/loc
 | Universal Node Network: 4 levels, open participation, no mandatory staking, optional fiat bonds, dynamic validator set | **Implemented** (`apps/chain`, Node Registry, `/nodes`) |
 | Email OTP sessions, demo personas, API keys, HMAC webhooks | **Implemented** |
 | Marketplace, Agent Hub, Developer console, Admin, Explorer DApp | **Implemented** |
+| Mobile app: installable PWA at `/m`, manifest, icons, service worker, mobile home | **Implemented (testnet PWA)**; native store package not shipped |
+| Mainnet-candidate node: 3 validators + observer, first block certified 3/3 | **Running locally (candidate/testnet only)**; no funds, no public mainnet |
 | A2A child-order handoff adapter (`integrations/a2a/handoff.ts`) | **Implemented (developer utility)**; no public A2A transport server |
 | MCP stdio server (`integrations/mcp/server.ts`) | **Implemented (developer utility)**; no production agent host |
 | x402 / ERC-8004 | **Research only** — documented boundaries, no production integration |

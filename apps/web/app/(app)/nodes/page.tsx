@@ -29,7 +29,6 @@ import type {
   CheckpointListResponse,
   ChainStats,
   NetworkNode,
-  NetworkValidator,
   NodeApplicationResult,
   NodeApprovalResult,
   NodeListResponse,
@@ -175,7 +174,7 @@ const LEVELS: LevelMeta[] = [
 
 const levelByNumber = (level: number) => LEVELS.find((item) => item.level === level) ?? LEVELS[0]!
 const nodeStatusTone = (status: string) =>
-  status === 'active' ? 'positive' : status === 'applied' ? 'warn' : status === 'suspended' ? 'danger' : 'inert'
+  status === 'active' ? 'neutral' : status === 'applied' ? 'warn' : status === 'suspended' ? 'danger' : 'inert'
 
 function NodeLevelBadge({ level, lang }: { level: NodeLevel; lang: 'zh' | 'en' }) {
   const meta = levelByNumber(level)
@@ -203,11 +202,11 @@ function uptime(seconds: number | undefined, lang: 'zh' | 'en'): string {
   return lang === 'zh' ? `${s} 秒` : `${s}s`
 }
 
-function peerLag(local: number | undefined, remote: number | null): string {
+function peerLag(local: number | undefined, remote: number | null, lang: 'zh' | 'en'): string {
   if (local === undefined || remote === null) return '—'
-  if (remote === local) return 'synced'
-  if (remote < local) return `lag ${local - remote}`
-  return `ahead ${remote - local}`
+  if (remote === local) return lang === 'zh' ? '已同步' : 'synced'
+  if (remote < local) return lang === 'zh' ? `落后 ${local - remote} 块` : `lag ${local - remote}`
+  return lang === 'zh' ? `领先 ${remote - local} 块` : `ahead ${remote - local}`
 }
 
 export default function NodesPage() {
@@ -310,7 +309,7 @@ export default function NodesPage() {
     setApplyError(null)
     if (!user) return
     if (name.trim().length < 3 || operator.trim().length < 2) {
-      setApplyError({ code: 'validation_failed', offline: false })
+      setApplyError({ code: 'invalid_application', offline: false })
       return
     }
     if (level === 3 && !publicKey.trim()) {
@@ -444,9 +443,9 @@ export default function NodesPage() {
 
   const nodeColumns: Array<Column<NetworkNode>> = [
     { key: 'level', header: lang === 'zh' ? '层级' : 'Level', render: (node) => <NodeLevelBadge level={node.level} lang={lang} /> },
-    { key: 'name', header: lang === 'zh' ? '节点 / 运营者' : 'Node / operator', render: (node) => <div><div className="text-[13px] font-medium text-primary">{node.name}</div><div className="mono text-[11px] text-muted">{node.operator} · {node.id}</div></div> },
+    { key: 'name', header: lang === 'zh' ? '节点 / 运营者' : 'Node / operator', hideOnCard: true, render: (node) => <div><div className="text-[13px] font-medium text-primary">{node.name}</div><div className="mono text-[11px] text-muted">{node.operator} · {node.id}</div></div> },
     { key: 'status', header: lang === 'zh' ? '状态' : 'Status', render: (node) => <NodeStatusChip status={node.status} lang={lang} /> },
-    { key: 'operator', header: lang === 'zh' ? '运营者' : 'Operator', hideOnCard: true, render: (node) => <span className="text-[12px] text-secondary">{node.operator}</span> },
+    { key: 'operator', header: lang === 'zh' ? '运营者' : 'Operator', render: (node) => <span className="text-[12px] text-secondary">{node.operator}</span> },
     { key: 'capabilities', header: lang === 'zh' ? '能力' : 'Capabilities', hideOnCard: true, render: (node) => <div className="flex max-w-[240px] flex-wrap gap-1">{node.capabilities.slice(0, 3).map((capability) => <span key={capability} className="rounded-[4px] border border-line px-1 py-0.5 text-[10px] text-muted">{capability}</span>)}{node.capabilities.length > 3 ? <span className="text-[10px] text-muted">+{node.capabilities.length - 3}</span> : null}</div> },
     { key: 'bond', header: lang === 'zh' ? '保证金（法币）' : 'Bond (fiat)', hideOnCard: true, render: (node) => <BondCell bond={node.bond} lang={lang} /> },
     { key: 'key', header: lang === 'zh' ? '公钥' : 'Public key', hideOnCard: true, render: (node) => node.level === 3 && node.publicKey ? <Hash value={node.publicKey} /> : <span className="text-[11px] text-muted">—</span> },
@@ -455,8 +454,8 @@ export default function NodesPage() {
 
   const checkpointColumns: Array<Column<(typeof checkpointItems)[number]>> = [
     { key: 'height', header: lang === 'zh' ? '高度' : 'Height', render: (item) => <span className="mono text-primary">#{item.height}</span> },
-    { key: 'block', header: lang === 'zh' ? '区块哈希' : 'Block hash', render: (item) => <Hash value={item.blockHash} /> },
-    { key: 'signatures', header: lang === 'zh' ? '签名' : 'Signatures', align: 'right', render: (item) => <span className="mono">{item.signatures}/{validatorCount}</span> },
+    { key: 'block', header: lang === 'zh' ? '区块 / 检查点哈希' : 'Block / checkpoint hash', render: (item) => <div className="space-y-0.5"><Hash value={item.blockHash} /><div className="flex items-center gap-1 text-[10px] text-muted"><span>checkpoint</span><Hash value={item.checkpointHash} /></div></div> },
+    { key: 'signatures', header: lang === 'zh' ? '签名' : 'Signatures', align: 'right', render: (item) => <span className="mono">{item.signatures} {lang === 'zh' ? '签名' : 'sig'}</span> },
     { key: 'tx', header: lang === 'zh' ? '事务' : 'Tx', align: 'right', hideOnCard: true, render: (item) => <span className="mono">{item.txCount}</span> },
     { key: 'merkle', header: 'Merkle', hideOnCard: true, render: (item) => <Hash value={item.merkleRoot} /> },
     { key: 'set', header: lang === 'zh' ? '验证者集' : 'Validator set', hideOnCard: true, render: (item) => <Hash value={item.validatorSetHash} /> },
@@ -466,7 +465,10 @@ export default function NodesPage() {
   if (apiDown) {
     return (
       <div className="space-y-6">
-        <h1 className="sr-only">{lang === 'zh' ? '普世化节点网络' : 'Universal Node Network'}</h1>
+        <PageHeader
+          eyebrow={lang === 'zh' ? '开放网络 · UNIVERSAL NODE NETWORK' : 'UNIVERSAL NODE NETWORK'}
+          title={lang === 'zh' ? '普世化节点网络' : 'Universal Node Network'}
+        />
         <ApiProblem error={(nodes.error ?? validators.error ?? checkpoints.error)!} onRetry={() => { void nodes.refetch(); void validators.refetch(); void checkpoints.refetch() }} />
       </div>
     )
@@ -495,7 +497,7 @@ export default function NodesPage() {
       <div className="flex flex-wrap items-center gap-2">
         <StatusChip tone="positive" label={lang === 'zh' ? '无代币 · 0 gas' : 'Coinless · 0 gas'} />
         <StatusChip tone="sandbox" label={lang === 'zh' ? '沙箱法币 · 开发网' : 'Sandbox fiat · public devnet'} />
-        <span className="mono text-[11px] text-muted">{stats.data?.chainId ?? 'aen-notary-1'} · {stats.data?.mode ?? 'coinless-public-devnet'}</span>
+        <span className="mono text-[11px] text-muted">{chainDown || !stats.data?.chainId ? '—' : `${stats.data.chainId} · ${stats.data.mode}`}</span>
       </div>
 
       {chainDown ? (
@@ -547,7 +549,7 @@ export default function NodesPage() {
             <div className="mono text-[10px] uppercase tracking-[0.1em] text-muted">01 · {lang === 'zh' ? '四个层级' : 'FOUR LEVELS'}</div>
             <h2 id="tiers-heading" className="mt-1 text-[24px] font-medium leading-8 text-primary">{lang === 'zh' ? '四种角色，各自承担不同的责任。' : 'Four roles, four kinds of responsibility.'}</h2>
           </div>
-          <span className="text-[12px] leading-5 text-muted">{nodes.data?.principle ?? (lang === 'zh' ? '开放参与，不强制质押。' : 'Open participation. No mandatory staking.')}</span>
+          <span className="text-[12px] leading-5 text-muted">{lang === 'zh' ? '开放参与，不强制质押。高风险角色可声明可选的法币履约保证金。' : nodes.data?.principle ?? 'Open participation. No mandatory staking. Optional fiat performance bond for high-risk roles.'}</span>
         </div>
         <div className="grid gap-3 lg:grid-cols-2">
           {LEVELS.map((item) => <TierCard key={item.level} meta={item} lang={lang} />)}
@@ -568,12 +570,12 @@ export default function NodesPage() {
             {validators.loading ? <Skeleton className="mt-3" lines={4} /> : validators.error ? (
               <InlineNotice tone="warn" title={lang === 'zh' ? '验证者列表暂不可用' : 'Validator list unavailable'}>{errorCopy(validators.error.code, lang, validators.error.offline).body}</InlineNotice>
             ) : validatorItems.length ? (
-              <div className="mt-3 divide-y divide-line-subtle">
+              <div className="mt-2 space-y-2">
                 {validatorItems.map((validator) => {
                   const operator = nodeById.get(validator.nodeId)?.operator
                   const isNext = validator.id === leaderId
                   return (
-                    <div key={validator.id} className="py-2.5">
+                    <div key={validator.id} className="rounded-[8px] border border-line p-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-[13px] font-medium text-primary">{validator.name}</span>
@@ -614,7 +616,7 @@ export default function NodesPage() {
                       <div className="mono text-[12px] text-primary">#{checkpoint.height}</div>
                       <div className="mono text-[10px] text-muted">{formatDateTime(checkpoint.timestamp, lang)}</div>
                     </div>
-                    <span className="mono text-[11px] text-muted">{checkpoint.signatures}/{validatorCount} {lang === 'zh' ? '签名' : 'sig'}</span>
+                    <span className="mono text-[11px] text-muted">{checkpoint.signatures} {lang === 'zh' ? '签名' : 'sig'}</span>
                     <Link href={`/explorer?block=${checkpoint.height}`} className="inline-flex min-h-9 items-center gap-1 text-[11px] text-secondary underline underline-offset-2 hover:text-primary">
                       {lang === 'zh' ? '验证区块' : 'Verify block'} <ExternalLink size={11} aria-hidden="true" />
                     </Link>
@@ -676,7 +678,7 @@ export default function NodesPage() {
                   rows={filteredNodes}
                   getKey={(node) => node.id}
                   title={lang === 'zh' ? '节点注册表' : 'Node registry'}
-                  cardTitle={(node) => <span className="flex flex-wrap items-center gap-2"><NodeLevelBadge level={node.level} lang={lang} /><span>{node.name}</span></span>}
+                  cardTitle={(node) => <span className="text-[13px] font-medium">{node.name}</span>}
                   empty={<div className="text-[12px] text-muted">{lang === 'zh' ? '没有节点。' : 'No nodes.'}</div>}
                 />
               ) : (
@@ -901,7 +903,7 @@ export default function NodesPage() {
                   <div className="flex flex-wrap items-center gap-2 text-[11px]">
                     <StatusChip tone={peer.online ? 'positive' : 'danger'} label={peer.online ? (lang === 'zh' ? '在线' : 'Online') : (lang === 'zh' ? '离线' : 'Offline')} showIcon={false} />
                     <span className="mono text-muted">{lang === 'zh' ? '高度' : 'height'} {peer.height ?? '—'}</span>
-                    <span className="text-muted">{peerLag(localHeight, peer.height)}</span>
+                    <span className="text-muted">{peerLag(localHeight, peer.height, lang)}</span>
                   </div>
                 </div>
               ))}
@@ -987,7 +989,7 @@ export default function NodesPage() {
         }
       >
         <form id="node-approval-form" onSubmit={submitAdmin} className="space-y-4">
-          {adminCopy ? <InlineNotice tone="danger" title={adminCopy.title}>{adminCopy.body}<div className="mono mt-1 text-[11px] opacity-70">{adminError?.code}</div></InlineNotice> : null}
+          {adminCopy ? <InlineNotice tone="danger" title={adminCopy.title}>{adminCopy.body}{adminError?.code === 'chain_unavailable' ? <span className="mt-1 block text-[12px]">{lang === 'zh' ? '若链正在运行，这次审批也可能被链拒绝（目标不在已确认注册表或公钥无效）。刷新后复核状态。' : 'If the chain is running, the approval may have been rejected by the chain (target not in the finalized registry or invalid key). Refresh and re-check.'}</span> : null}<div className="mono mt-1 text-[11px] opacity-70">{adminError?.code}</div></InlineNotice> : null}
           {adminTarget ? (
             <div className="rounded-[8px] border border-line bg-surface-sunken p-3 text-[12px] leading-5 text-secondary">
               <div className="flex flex-wrap items-center justify-between gap-2"><NodeLevelBadge level={adminTarget.level} lang={lang} /><Hash value={adminTarget.id} /></div>
@@ -1013,7 +1015,7 @@ export default function NodesPage() {
       <Dialog
         open={Boolean(bondTarget)}
         onClose={() => setBondTarget(null)}
-        title={lang === 'zh' ? '更新法国履约保证金' : 'Update fiat performance bond'}
+        title={lang === 'zh' ? '更新法币履约保证金' : 'Update fiat performance bond'}
         description={bondTarget ? `${bondTarget.name} · L${bondTarget.level}` : undefined}
         size="sm"
         footer={
@@ -1024,9 +1026,9 @@ export default function NodesPage() {
         }
       >
         <form id="bond-form" onSubmit={submitBond} className="space-y-4">
-          {bondCopy ? <InlineNotice tone="danger" title={bondCopy.title}>{bondCopy.body}<div className="mono mt-1 text-[11px] opacity-70">{bondError?.code}</div></InlineNotice> : null}
+          {bondCopy ? <InlineNotice tone="danger" title={bondCopy.title}>{bondCopy.body}{bondError?.code === 'chain_unavailable' ? <span className="mt-1 block text-[12px]">{lang === 'zh' ? '若链正在运行，这次保证金写入也可能被链拒绝。刷新节点后复核。' : 'If the chain is running, the bond write may also have been rejected. Refresh the node and re-check.'}</span> : null}<div className="mono mt-1 text-[11px] opacity-70">{bondError?.code}</div></InlineNotice> : null}
           <InlineNotice tone="info" title={lang === 'zh' ? '法币承诺，不是代币' : 'Fiat commitment, not a token'}>
-            {lang === 'zh' ? '保证金由法国 PSP 记录，不是代币，也不是可交易的资产。状态变化不购买验证权或治理权。' : 'The bond is recorded through a fiat PSP. It is not a token or tradable asset; a status change buys no validation or governance power.'}
+            {lang === 'zh' ? '保证金由法币 PSP 记录，不是代币，也不是可交易的资产。状态变化不购买验证权或治理权。' : 'The bond is recorded through a fiat PSP. It is not a token or tradable asset; a status change buys no validation or governance power.'}
           </InlineNotice>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={lang === 'zh' ? '金额' : 'Amount'} htmlFor="update-bond-amount" required hint={updateBondCurrency}>
@@ -1068,7 +1070,7 @@ function LiveCell({ label, value, caption }: { label: string; value: React.React
 function TierCard({ meta, lang }: { meta: LevelMeta; lang: 'zh' | 'en' }) {
   const Icon = meta.icon
   return (
-    <article className="min-w-0 rounded-[12px] border border-line bg-surface p-4 sm:p-5" style={{ borderLeftWidth: 3, borderLeftColor: meta.color }}>
+    <article className="min-w-0 rounded-[12px] border border-line bg-surface p-4 sm:p-5" style={{ borderLeftColor: meta.color }}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-line bg-surface-sunken" aria-hidden="true">
@@ -1112,7 +1114,7 @@ function BondCell({ bond, lang }: { bond?: NetworkNode['bond']; lang: 'zh' | 'en
         <span className="mono text-[12px] text-primary">{formatMoney(bond.amountMinor, bond.currency, lang)}</span>
         <StatusChip tone={tone} label={miscStatusLabel('bond', bond.status, lang)} showIcon={false} />
       </div>
-      <div className="mt-0.5 text-[10px] leading-4 text-muted">{lang === 'zh' ? '法国 PSP 记录 · 不是代币' : 'Fiat PSP record · not a token'}</div>
+      <div className="mt-0.5 text-[10px] leading-4 text-muted">{lang === 'zh' ? '法币 PSP 记录 · 不是代币' : 'Fiat PSP record · not a token'}</div>
       {bond.referenceHash ? <Hash value={bond.referenceHash} /> : null}
     </div>
   )

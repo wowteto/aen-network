@@ -52,6 +52,7 @@ function LandingNav({ user }: { user: boolean }) {
             { href: '/explorer', label: t('nav.explorer') },
             { href: '/developers', label: t('nav.developer') },
             { href: '/docs', label: t('nav.docs') },
+            { href: '/m', label: lang === 'zh' ? '手机 App' : 'Mobile' },
           ].map((item) => (
             <Link key={item.href} href={item.href} className="rounded-[6px] px-2.5 py-1.5 text-[13px] text-secondary hover:bg-surface-sunken hover:text-primary">
               {item.label}
@@ -822,6 +823,8 @@ export default function LandingPage() {
               <div className="mono mb-2 text-[10px] uppercase tracking-[0.1em] text-muted">{lang === 'zh' ? '信任与接入' : 'TRUST & ACCESS'}</div>
               <ul className="space-y-1.5 text-[12px] text-secondary">
                 <li><Link href="/nodes" className="underline decoration-1 underline-offset-2 hover:text-primary">{t('nav.nodes')}</Link></li>
+                <li><Link href="/mainnet" className="underline decoration-1 underline-offset-2 hover:text-primary">{lang === 'zh' ? '主网候选节点' : 'Mainnet candidate'}</Link></li>
+                <li><Link href="/m" className="underline decoration-1 underline-offset-2 hover:text-primary">{lang === 'zh' ? '手机 App' : 'Mobile app'}</Link></li>
                 <li><Link href="/passport" className="underline decoration-1 underline-offset-2 hover:text-primary">{t('nav.passport')}</Link></li>
                 <li><Link href="/explorer" className="underline decoration-1 underline-offset-2 hover:text-primary">{t('nav.explorer')}</Link></li>
                 <li><Link href="/docs" className="underline decoration-1 underline-offset-2 hover:text-primary">{t('nav.docs')}</Link></li>

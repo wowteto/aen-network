@@ -5,6 +5,8 @@
 | [`API_CONTRACT.md`](API_CONTRACT.md) | Normative API surface, state guards, idempotency, examples |
 | [`../README.md`](../README.md) | Product overview, quickstart, status matrix |
 | [`DEPLOYMENT.md`](DEPLOYMENT.md) | Local, Postgres, chain and contract deployment guide |
+| [`MOBILE.md`](MOBILE.md) | Installable mobile PWA, testnet/no-funds boundaries |
+| [`MAINNET_CANDIDATE.md`](MAINNET_CANDIDATE.md) | Isolated mainnet-candidate node and first-block certificate |
 | [`QA_REPORT.md`](QA_REPORT.md) | Automated, chain and browser verification evidence |
 | [`../specs/product/aen-5.1-product-spec.md`](../specs/product/aen-5.1-product-spec.md) | Deliverable 1 — product specification |
 | [`../specs/architecture/system-architecture.md`](../specs/architecture/system-architecture.md) | Deliverable 2 — architecture, diagrams, four machines, chain |
