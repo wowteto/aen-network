@@ -21,11 +21,13 @@ $remotes = git remote
 if ($remotes -notcontains "origin") {
   git remote add origin "https://github.com/$Repo.git"
 }
-git push -u origin HEAD
+& git push -u origin HEAD 2>&1 | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "git push failed" }
 if (-not (git tag -l $Tag)) {
   git tag -a $Tag -m "AEN 5.1.0"
 }
-git push origin $Tag --force
+& git push origin $Tag --force 2>&1 | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "git tag push failed" }
 
 # 2) Create (or reuse) a release.
 $release = $null
