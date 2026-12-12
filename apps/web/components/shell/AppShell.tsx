@@ -6,6 +6,7 @@ import {
   BadgeCheck,
   Blocks,
   Bot,
+  BriefcaseBusiness,
   Building2,
   ClipboardList,
   FlaskConical,
@@ -20,6 +21,8 @@ import {
   Store,
   Terminal,
   UserRound,
+  Users,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
@@ -37,6 +40,16 @@ interface NavItem {
 }
 
 const navGroups: Array<{ labelKey: string; items: NavItem[] }> = [
+  {
+    labelKey: 'nav.apps',
+    items: [
+      { href: '/apps', labelKey: 'nav.appsHome', icon: LayoutGrid },
+      { href: '/work', labelKey: 'nav.workApp', icon: BriefcaseBusiness },
+      { href: '/studio', labelKey: 'nav.studioApp', icon: Bot },
+      { href: '/village', labelKey: 'nav.villageApp', icon: Users },
+      { href: '/wallet', labelKey: 'nav.walletApp', icon: Wallet },
+    ],
+  },
   {
     labelKey: 'nav.work',
     items: [
@@ -80,6 +93,11 @@ function activeMode(pathname: string): string {
 }
 
 function pageTitle(pathname: string, t: (key: string) => string, lang: 'zh' | 'en'): string {
+  if (pathname === '/apps') return t('nav.appsHome')
+  if (pathname === '/work') return t('nav.workApp')
+  if (pathname === '/studio') return t('nav.studioApp')
+  if (pathname === '/village') return t('nav.villageApp')
+  if (pathname === '/wallet') return t('nav.walletApp')
   if (pathname === '/tasks/new') return t('action.postTask')
   if (pathname.startsWith('/tasks')) return t('nav.tasks')
   if (pathname.startsWith('/orders')) return t('nav.orders')

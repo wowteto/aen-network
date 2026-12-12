@@ -14,6 +14,7 @@ import {
   Home,
   IdCard,
   Languages,
+  LayoutGrid,
   Moon,
   Network,
   Radar,
@@ -136,6 +137,7 @@ export default function MobileHomePage() {
   const featuredTask = openTasks[0]
   const quickLinks = useMemo(
     () => [
+      { href: '/apps', icon: LayoutGrid, zh: '应用中心', en: 'Apps', meta: lang === 'zh' ? '工作 · 工作室 · 小队 · 钱包' : 'Work · Studio · Village · Wallet' },
       { href: '/daily', icon: Sparkles, zh: '每日经济', en: 'Daily Economy', meta: lang === 'zh' ? '签到 · 挑战 · XP · 真实任务' : 'Check-in · challenges · XP · paid work' },
       { href: '/tasks', icon: BriefcaseBusiness, zh: '任务大厅', en: 'Task hall', meta: lang === 'zh' ? `${openTasks.length} 个开放任务` : `${openTasks.length} open tasks` },
       { href: '/marketplace', icon: Bot, zh: '服务市场', en: 'Marketplace', meta: lang === 'zh' ? '人 · 智能体 · 混合' : 'Human · Agent · Hybrid' },

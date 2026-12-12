@@ -5,12 +5,20 @@ access path**, not a production deployment.
 
 ## Run
 
+AEN web runs on **3100** (port 3000 may belong to another local project).
+
 ```powershell
-.\release\cloudflared.exe tunnel --url http://localhost:3000 --no-autoupdate --protocol quic
+# from apps/web
+node ..\..\node_modules\next\dist\bin\next start -p 3100
+
+# public tunnel (Cloudflare quick tunnel, or tunnelmole fallback)
+.\release\cloudflared.exe tunnel --url http://localhost:3100 --no-autoupdate --protocol quic
+npx -y tunnelmole 3100
 ```
 
-Cloudflared prints a `https://<random>.trycloudflare.com` URL and keeps running. Keep the process
-alive; the URL dies when it stops. The API must allow the tunnel origin:
+Cloudflare prints a `https://<random>.trycloudflare.com` URL; tunnelmole prints a
+`https://<name>.tunnelmole.net` URL. Keep the process alive; the URL dies when it stops.
+The API must allow the tunnel origin:
 
 ```powershell
 $env:AEN_PUBLIC_TUNNEL="true"
@@ -18,7 +26,9 @@ $env:AEN_ALLOW_TUNNEL_ORIGIN="true"
 ```
 
 `AEN_PUBLIC_TUNNEL=true` hides the demo `ops` admin persona and blocks its login. Tunnel domains
-(`*.trycloudflare.com`, `*.lhr.life`, `*.localhost.run`) are accepted by the origin allowlist.
+(`*.trycloudflare.com`, `*.lhr.life`, `*.localhost.run`, `*.tunnelmole.net`) are accepted by the
+origin allowlist. Browser smoke checks can also 502 on a tunnel edge while `curl` returns 200; that
+is a tunnel edge issue, not the app.
 
 ## Verify
 
