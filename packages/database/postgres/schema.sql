@@ -20,6 +20,7 @@ CREATE TABLE users (
   role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('member','admin')),
   kyc_status TEXT NOT NULL DEFAULT 'unverified' CHECK (kyc_status IN ('unverified','pending','verified')),
   headline TEXT,
+  account_kind TEXT NOT NULL DEFAULT 'email' CHECK (account_kind IN ('email','guest')),
   created_at TIMESTAMPTZ NOT NULL,
   updated_at TIMESTAMPTZ NOT NULL
 );
@@ -566,6 +567,15 @@ CREATE TABLE team_members (
 );
 CREATE INDEX team_members_team ON team_members(team_id);
 CREATE INDEX tasks_required_level ON tasks(required_level, status);
+
+-- Testnet guest access: cookie-keyed account without email
+CREATE TABLE guest_devices (
+  token_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL,
+  last_seen_at TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX guest_devices_user ON guest_devices(user_id);
 
 COMMIT;
 

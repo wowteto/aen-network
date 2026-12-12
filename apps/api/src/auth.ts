@@ -18,6 +18,7 @@ export interface UserRow {
   role: 'member' | 'admin'
   kycStatus: string
   headline: string | null
+  accountKind: 'email' | 'guest'
   createdAt: string
 }
 
@@ -33,6 +34,7 @@ export interface Actor {
 export type AppEnv = { Variables: { actor: Actor | undefined } }
 
 export const SESSION_COOKIE = 'aen_session'
+export const GUEST_COOKIE = 'aen_guest'
 
 export function findUserByEmail(db: Db, email: string): UserRow | undefined {
   return db.get<UserRow>(`SELECT ${USER_SELECT} FROM users WHERE email = ?`, email.toLowerCase())
@@ -70,6 +72,28 @@ export function createUser(db: Db, input: { email: string; displayName?: string;
     email,
     displayName,
     input.locale ?? 'zh',
+    ts,
+    ts,
+  )
+  return findUserById(db, id)!
+}
+
+/** Testnet guest account: no email, unique handle and a device cookie for continuity. */
+export function createGuestUser(db: Db, locale = 'zh'): UserRow {
+  const suffix = randomBytes(6).toString('hex')
+  const id = newId('usr')
+  const handle = uniqueHandle(db, `guest-${suffix}`)
+  const email = `guest-${suffix}@guest.aen.local`
+  const displayName = `探索者 ${randomInt(1000, 9999)}`
+  const ts = now()
+  db.run(
+    `INSERT INTO users (id, handle, email, display_name, locale, country, role, kyc_status, headline, account_kind, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, NULL, 'member', 'unverified', NULL, 'guest', ?, ?)`,
+    id,
+    handle,
+    email,
+    displayName,
+    locale,
     ts,
     ts,
   )
@@ -166,6 +190,53 @@ export function setSessionCookie(c: Context<any>, token: string): void {
     path: '/',
     maxAge: config.sessionDays * 24 * 3600,
   })
+}
+
+function setGuestCookie(c: Context<any>, token: string): void {
+  setCookie(c, GUEST_COOKIE, token, {
+    httpOnly: true,
+    sameSite: 'Lax',
+    secure: config.cookieSecure,
+    path: '/',
+    maxAge: 365 * 24 * 3600,
+  })
+}
+
+/** One-tap testnet account. A device cookie keeps the same account until it is cleared. */
+export function guestLogin(db: Db, c: Context<any>): { user: UserRow; isNew: boolean; expiresAt: string } {
+  const existingToken = getCookie(c, GUEST_COOKIE)
+  let token = existingToken
+  let user: UserRow | undefined
+  let isNew = false
+
+  if (token) {
+    const device = db.get<{ user_id: string }>('SELECT user_id FROM guest_devices WHERE token_hash = ?', sha256Hex(token))
+    if (device) {
+      user = findUserById(db, device.user_id)
+      if (user) {
+        db.run('UPDATE guest_devices SET last_seen_at = ? WHERE token_hash = ?', now(), sha256Hex(token))
+      }
+    }
+  }
+
+  if (!user) {
+    user = createGuestUser(db)
+    token = randomBytes(24).toString('hex')
+    const ts = now()
+    db.run(
+      `INSERT INTO guest_devices (token_hash, user_id, created_at, last_seen_at) VALUES (?, ?, ?, ?)`,
+      sha256Hex(token),
+      user.id,
+      ts,
+      ts,
+    )
+    isNew = true
+  }
+
+  setGuestCookie(c, token!)
+  const session = createSession(db, user.id, c.req.header('user-agent') ?? null)
+  setSessionCookie(c, session.token)
+  return { user, isNew, expiresAt: session.expiresAt }
 }
 
 export function clearSessionCookie(c: Context<any>): void {

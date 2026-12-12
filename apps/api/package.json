@@ -11,7 +11,7 @@
     "db:reset": "tsx scripts/reset.ts",
     "check:ledger": "tsx scripts/check-ledger.ts",
     "chain:publish": "tsx scripts/publish-chain.ts",
-    "test": "node --import tsx --test --test-reporter=spec tests/core.test.ts tests/workflow.test.ts tests/guards.test.ts tests/settlement.test.ts tests/daily.test.ts",
+    "test": "node --import tsx --test --test-reporter=spec tests/core.test.ts tests/workflow.test.ts tests/guards.test.ts tests/settlement.test.ts tests/daily.test.ts tests/guest.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

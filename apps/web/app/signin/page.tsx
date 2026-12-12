@@ -19,13 +19,14 @@ interface RequestResult {
 
 export default function SignInPage() {
   const { lang, t, setLang } = useI18n()
-  const { refresh } = useAuth()
+  const { refresh, guestLogin } = useAuth()
   const [next, setNext] = useState('/workspace')
-  const [email, setEmail] = useState('mei@aen.demo')
+  const [email, setEmail] = useState('')
   const [step, setStep] = useState<'email' | 'code'>('email')
   const [challenge, setChallenge] = useState<RequestResult | null>(null)
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
+  const [guestBusy, setGuestBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [offline, setOffline] = useState(false)
 
@@ -34,6 +35,17 @@ export default function SignInPage() {
     const target = params.get('next')
     if (target && target.startsWith('/') && !target.startsWith('//')) setNext(target)
   }, [])
+
+  async function startNow() {
+    setGuestBusy(true)
+    const result = await guestLogin()
+    if (result.ok) {
+      window.location.assign(next)
+      return
+    }
+    setGuestBusy(false)
+    setError(result.message ?? 'guest_login_failed')
+  }
 
   async function requestCode(event: FormEvent) {
     event.preventDefault()
@@ -109,11 +121,24 @@ export default function SignInPage() {
           </h1>
           <p className="mt-2 max-w-[52ch] text-[15px] leading-6 text-secondary">
             {lang === 'zh'
-              ? '邮箱一次性验证码登录。不需要钱包，不需要助记词。沙箱构建会同时提供演示身份。'
-              : 'Email one-time code. No wallet, no seed phrase. The sandbox build also exposes demo personas.'}
+              ? '测试网不需要邮箱。点一下就能开始，先拿到自己的账户和每日经济；邮箱登录用于你主动使用邮箱账户，不会给访客账户绑定邮箱。'
+              : 'The testnet needs no email. One tap starts your own account and daily loop. Email sign-in is for email accounts; guest accounts are not linked to an email.'}
           </p>
 
           <div className="mt-6 rounded-[12px] border border-line bg-surface p-4 sm:p-5">
+            <Button variant="primary" size="lg" loading={guestBusy} onClick={() => void startNow()} className="w-full">
+              {lang === 'zh' ? '一键开始（测试网，无需邮箱）' : 'Start now (testnet, no email)'}
+            </Button>
+            <div className="mt-2 text-[12px] leading-5 text-muted">
+              {lang === 'zh'
+                ? '会在这台设备上创建一个独立账户。清除浏览器数据后会创建新账户；测试网访客账户不保证找回。'
+                : 'Creates a separate account on this device. Clearing browser data starts a new account; guest accounts are not guaranteed recoverable.'}
+            </div>
+            <div className="my-4 flex items-center gap-2 text-[10px] uppercase tracking-[0.08em] text-muted">
+              <span className="h-px flex-1 bg-line" />
+              {lang === 'zh' ? '或者用邮箱' : 'or email'}
+              <span className="h-px flex-1 bg-line" />
+            </div>
             {step === 'email' ? (
               <form onSubmit={requestCode} className="space-y-4">
                 <Field label={t('field.email')} htmlFor="signin-email" required hint={lang === 'zh' ? '演示账号：mei@aen.demo / devon@aen.demo / ops@aen.demo' : 'Demo accounts: mei@aen.demo / devon@aen.demo / ops@aen.demo'}>

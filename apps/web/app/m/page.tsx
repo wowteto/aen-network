@@ -51,7 +51,7 @@ interface BeforeInstallPromptEvent extends Event {
 
 export default function MobileHomePage() {
   const { lang, setLang, t } = useI18n()
-  const { user, loginDemo, loading: authLoading } = useAuth()
+  const { user, loginDemo, guestLogin, loading: authLoading } = useAuth()
   const { toast } = useToast()
   const me = useApi<Me>(user ? '/me' : null)
   const wallet = useApi<Wallet>(user ? '/wallet' : null)
@@ -61,6 +61,7 @@ export default function MobileHomePage() {
   const personas = useApi<PersonaResponse>('/demo/personas')
   const stats = useApi<PublicStats>('/public/stats')
   const [personaBusy, setPersonaBusy] = useState<string | null>(null)
+  const [guestBusy, setGuestBusy] = useState(false)
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null)
   const [installHint, setInstallHint] = useState(false)
   const [dark, setDark] = useState(false)
@@ -106,6 +107,17 @@ export default function MobileHomePage() {
       return
     }
     toast(lang === 'zh' ? '已切换演示身份' : 'Demo identity switched')
+  }
+
+  async function startNow() {
+    setGuestBusy(true)
+    const result = await guestLogin()
+    setGuestBusy(false)
+    if (!result.ok) {
+      toast(lang === 'zh' ? '启动失败，请重试。' : 'Could not start. Try again.', 'error')
+      return
+    }
+    toast(lang === 'zh' ? '已创建你的测试网账户' : 'Your testnet account is ready')
   }
 
   async function install() {
@@ -199,26 +211,34 @@ export default function MobileHomePage() {
         </section>
 
         {!user ? (
-          <Card title={lang === 'zh' ? '选一个身份，立即体验' : 'Pick a demo identity'} meta={lang === 'zh' ? '沙箱账户，不会产生真实收入。' : 'Sandbox accounts. No real income.'}>
+          <Card title={lang === 'zh' ? '点一下，直接开始' : 'One tap to start'} meta={lang === 'zh' ? '测试网无需邮箱。会在这台设备创建一个独立账户。' : 'Testnet needs no email. Creates a separate account on this device.'}>
             {authLoading ? (
               <Skeleton lines={3} />
             ) : (
-              <div className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1">
-                {(personas.data?.items ?? []).filter((persona) => persona.available).map((persona) => (
-                  <button
-                    key={persona.id}
-                    type="button"
-                    onClick={() => void signIn(persona.id)}
-                    disabled={personaBusy === persona.id}
-                    className="min-h-11 shrink-0 snap-start rounded-[10px] border border-line bg-surface-sunken px-3 text-left transition-colors hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50"
-                  >
-                    <span className="block text-[13px] font-medium">{persona.user?.displayName ?? persona.handle}</span>
-                    <span className="block text-[11px] text-muted">{lang === 'zh' ? persona.title : persona.titleEn}</span>
-                  </button>
-                ))}
-                <Link href="/signin" className="grid min-h-11 shrink-0 place-items-center rounded-[10px] border border-line px-3 text-[12px] text-secondary">
-                  {lang === 'zh' ? '邮箱登录' : 'Email sign-in'}
-                </Link>
+              <div className="space-y-3">
+                <Button variant="primary" size="lg" loading={guestBusy} onClick={() => void startNow()} className="w-full">
+                  {lang === 'zh' ? '一键开始（无需邮箱）' : 'Start now (no email)'}
+                </Button>
+                <div className="text-[11px] leading-5 text-muted">
+                  {lang === 'zh' ? '想先看示例？也可以选一个演示身份，去看真实流程。' : 'Want a tour first? Pick a demo identity to see the real flow.'}
+                </div>
+                <div className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1">
+                  {(personas.data?.items ?? []).filter((persona) => persona.available).map((persona) => (
+                    <button
+                      key={persona.id}
+                      type="button"
+                      onClick={() => void signIn(persona.id)}
+                      disabled={personaBusy === persona.id}
+                      className="min-h-11 shrink-0 snap-start rounded-[10px] border border-line bg-surface-sunken px-3 text-left transition-colors hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50"
+                    >
+                      <span className="block text-[13px] font-medium">{persona.user?.displayName ?? persona.handle}</span>
+                      <span className="block text-[11px] text-muted">{lang === 'zh' ? persona.title : persona.titleEn}</span>
+                    </button>
+                  ))}
+                  <Link href="/signin" className="grid min-h-11 shrink-0 place-items-center rounded-[10px] border border-line px-3 text-[12px] text-secondary">
+                    {lang === 'zh' ? '邮箱登录' : 'Email sign-in'}
+                  </Link>
+                </div>
               </div>
             )}
           </Card>

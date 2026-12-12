@@ -2,14 +2,29 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useState } from 'react'
 import { AlertTriangle, Lock, SearchX, ServerOff, WifiOff } from 'lucide-react'
-import { useI18n } from '@/components/providers'
+import { useAuth, useI18n } from '@/components/providers'
 import { errorCopy, isAuthError } from '@/lib/errors'
 import type { ApiErrorInfo } from '@/lib/api'
 import { Button, EmptyState } from '@/components/ui/primitives'
 
 export function AuthGate({ next, title, body }: { next: string; title?: string; body?: string }) {
   const { lang, t } = useI18n()
+  const { guestLogin } = useAuth()
+  const [busy, setBusy] = useState(false)
+
+  async function startNow() {
+    setBusy(true)
+    const result = await guestLogin()
+    if (result.ok) {
+      window.location.assign(next)
+      return
+    }
+    setBusy(false)
+    window.location.assign(`/signin?next=${encodeURIComponent(next)}`)
+  }
+
   return (
     <EmptyState
       icon={Lock}
@@ -17,14 +32,19 @@ export function AuthGate({ next, title, body }: { next: string; title?: string; 
       title={title ?? (lang === 'zh' ? '登录后使用这一页' : 'Sign in to use this page')}
       body={body ?? (lang === 'zh' ? '这个页面上的数据只属于你的账户。登录后返回同一个路径。' : 'The data on this page belongs to your account. Sign in and return to this path.')}
       action={
-        <Link href={`/signin?next=${encodeURIComponent(next)}`} className="inline-flex min-h-11 items-center rounded-[10px] bg-inverse px-4 text-[15px] text-on-inverse">
-          {t('action.signIn')}
-        </Link>
+        <Button variant="primary" size="md" loading={busy} onClick={() => void startNow()}>
+          {lang === 'zh' ? '一键开始（测试网，无需邮箱）' : 'Start now (testnet, no email)'}
+        </Button>
       }
       secondary={
-        <Link href="/tasks" className="inline-flex min-h-11 items-center rounded-[10px] border border-line-strong px-4 text-[15px] text-primary">
-          {t('nav.tasks')}
-        </Link>
+        <>
+          <Link href={`/signin?next=${encodeURIComponent(next)}`} className="inline-flex min-h-11 items-center rounded-[10px] border border-line-strong px-4 text-[14px] text-primary">
+            {t('action.signIn')}
+          </Link>
+          <Link href="/tasks" className="inline-flex min-h-11 items-center rounded-[10px] border border-line px-4 text-[14px] text-secondary">
+            {t('nav.tasks')}
+          </Link>
+        </>
       }
     />
   )

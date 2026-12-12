@@ -16,6 +16,9 @@ DApp, with no wallet, no token and no funds.
 - Screenshots: `docs/screenshots/mobile-home-390.jpg`, `mobile-node-network-390.jpg`, `mobile-mainnet-certificate-390.jpg`.
 - Android APK: `network.aen.mobile`, minSdk 24, targetSdk 35, version 5.1.0. It adds a server setup
   screen and an **opt-in Level 1 mobile citizen node**.
+- Testnet onboarding needs no email: the mobile home has a one-tap **一键开始 / Start now** button.
+  It creates a guest account kept by an HttpOnly device cookie. Clearing browser/app data starts a new
+  account; guest accounts are not linked to email.
 
 ## Android app + opt-in mobile node
 

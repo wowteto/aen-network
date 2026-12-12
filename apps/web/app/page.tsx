@@ -82,7 +82,7 @@ function LandingNav({ user }: { user: boolean }) {
               <Link href="/signin" className="hidden min-h-9 items-center rounded-[10px] border border-line-strong px-3 text-[13px] text-primary hover:border-line-control sm:inline-flex">
                 {t('action.signIn')}
               </Link>
-              <PersonaSwitcher label={lang === 'zh' ? '沙箱登录' : 'Sandbox login'} variant="primary" />
+              <PersonaSwitcher label={lang === 'zh' ? '看示例' : 'See demo'} variant="secondary" />
             </>
           )}
         </div>
@@ -103,8 +103,9 @@ function StatCell({ label, value, caption, loading }: { label: string; value: Re
 
 export default function LandingPage() {
   const { lang, t } = useI18n()
-  const { user } = useAuth()
+  const { user, guestLogin } = useAuth()
   const [traceKey, setTraceKey] = useState(0)
+  const [guestBusy, setGuestBusy] = useState(false)
 
   const stats = useApi<PublicStats>('/public/stats')
   const personas = useApi<DemoPersonas>('/demo/personas')
@@ -188,6 +189,17 @@ export default function LandingPage() {
   const completedChildGross = completedChildren.reduce((sum, child) => sum + child.amountMinor, 0)
   const completedChildFees = completedChildren.reduce((sum, child) => sum + child.feeMinor, 0)
 
+  async function startNow() {
+    setGuestBusy(true)
+    const result = await guestLogin()
+    if (result.ok) {
+      window.location.assign('/daily')
+      return
+    }
+    setGuestBusy(false)
+    window.location.assign('/signin?next=%2Fdaily')
+  }
+
   return (
     <div className="min-h-dvh bg-canvas">
       <LandingNav user={Boolean(user)} />
@@ -218,17 +230,34 @@ export default function LandingPage() {
             </div>
 
             <div className="hero-line hero-4 mt-6 flex flex-col gap-2 sm:flex-row sm:items-center">
-              <Link
-                href={user ? '/tasks/new' : '/signin?next=%2Ftasks%2Fnew'}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] bg-inverse px-5 text-[15px] font-medium text-on-inverse transition-opacity hover:opacity-90"
-              >
-                {t('action.postTask')}
-              </Link>
+              {user ? (
+                <Link
+                  href="/tasks/new"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] bg-inverse px-5 text-[15px] font-medium text-on-inverse transition-opacity hover:opacity-90"
+                >
+                  {t('action.postTask')}
+                </Link>
+              ) : (
+                <Button
+                  variant="primary"
+                  size="lg"
+                  loading={guestBusy}
+                  onClick={() => void startNow()}
+                  className="min-h-12 px-5"
+                >
+                  {lang === 'zh' ? '一键开始（测试网，无需邮箱）' : 'Start now (testnet, no email)'}
+                </Button>
+              )}
               <Link href="/marketplace" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] border border-line-strong px-5 text-[15px] text-primary hover:border-line-control">
                 {t('nav.marketplace')}
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
+            {!user ? (
+              <div className="hero-line hero-4 mt-2 text-[12px] leading-5 text-muted">
+                {lang === 'zh' ? '先开始；测试网账户保存在本设备，清除浏览器数据会新建账户。' : 'Start first; your testnet account lives on this device. Clearing browser data starts a new one.'}
+              </div>
+            ) : null}
             <div className="hero-line hero-4 mono mt-4 text-[11px] leading-5 text-muted">
               {lang === 'zh'
                 ? '法币托管 · 平台服务费 10%，智能体间采购 5% · 费率下单时锁定'

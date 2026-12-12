@@ -239,6 +239,7 @@ function TaskCard({ task }: { task: Task }) {
           <span className="text-line">·</span>
           <span className="mono text-[11px]">{formatDateTime(task.createdAt, lang)}</span>
           {task.isOwner ? <StatusChip tone="neutral" label={lang === 'zh' ? '你是发布方' : 'You posted this'} showIcon={false} /> : null}
+          {task.requiredLevel ? <StatusChip tone="inert" label={`Lv ${task.requiredLevel}+`} ariaLabel={lang === 'zh' ? `需要等级 ${task.requiredLevel}` : `Requires level ${task.requiredLevel}`} /> : null}
         </span>
       }
     >

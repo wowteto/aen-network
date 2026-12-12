@@ -44,3 +44,13 @@ Status: implemented and verified on the public sandbox (2026-12-11).
   task returns 403 `level_required`; level-2 user can quote.
 - [x] 4.4 Docs updated (`docs/DAILY_ECONOMY.md`, `docs/MOBILE.md`, README). Source/release publish
   follows in the handoff commit.
+
+## 5. Testnet onboarding (no email)
+
+- [x] 5.1 `POST /api/auth/guest` creates a unique `accountKind=guest` user and HttpOnly `aen_guest`
+  device cookie; repeat calls on the same device return the same account.
+- [x] 5.2 Guest onboarding is the primary CTA on the landing page, `/signin`, `/daily` AuthGate and
+  mobile `/m`; demo personas are secondary and labelled as examples.
+- [x] 5.3 Copy states the truth: clearing browser data starts a new account; guest accounts are not
+  linked to email and are not guaranteed recoverable.
+- [x] 5.4 API guest test 21/21, browser one-tap to daily verified, public `/daily` and `/m` 200.

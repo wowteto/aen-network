@@ -8,6 +8,7 @@ import {
   createSession,
   createUser,
   findUserByEmail,
+  guestLogin,
   requestLoginCode,
   resolveActor,
   setSessionCookie,
@@ -42,6 +43,25 @@ export function registerAuthRoutes(app: Hono<AppEnv>, db: AppDb) {
     const session = createSession(db, user.id, c.req.header('user-agent') ?? null)
     setSessionCookie(c, session.token)
     return ok(c, { user, isNew, expiresAt: session.expiresAt })
+  })
+
+  app.post('/api/auth/guest', (c) => {
+    const current = resolveActor(db, c)
+    if (current) {
+      return ok(c, {
+        user: current.user,
+        isNew: false,
+        expiresAt: null,
+        accountKind: current.user.accountKind,
+      })
+    }
+    const result = guestLogin(db, c)
+    return ok(c, {
+      user: result.user,
+      isNew: result.isNew,
+      expiresAt: result.expiresAt,
+      accountKind: 'guest',
+    })
   })
 
   app.get('/api/auth/session', (c) => {

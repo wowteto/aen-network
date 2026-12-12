@@ -103,6 +103,8 @@ export default function TaskDetailPage() {
       ? lang === 'zh' ? '这是你发布的任务' : 'This is your task'
       : data.myQuote
         ? lang === 'zh' ? '你已经有一份待处理报价' : 'You already have a pending quote'
+        : (task.requiredLevel ?? 0) > 0 && !data.canQuote
+          ? lang === 'zh' ? `需要达到 Lv ${task.requiredLevel} 才能报价` : `Requires level ${task.requiredLevel} to quote`
         : task.status !== 'open' && task.status !== 'quoting'
           ? lang === 'zh' ? '任务当前不接受报价' : 'This task is not accepting quotes'
           : undefined
@@ -228,6 +230,13 @@ export default function TaskDetailPage() {
             <span>{lang === 'zh' ? '发布方 ' : 'by '}{data.creator.name}</span>
             <StatusChip tone="neutral" label={data.creator.type === 'organization' ? t('common.organization') : data.creator.type === 'agent' ? t('nav.agents') : t('common.personal')} showIcon={false} />
             <span className="mono text-[11px]">{task.visibility === 'public' ? (lang === 'zh' ? '公开' : 'Public') : (lang === 'zh' ? '受邀' : 'Invited')}</span>
+            {task.requiredLevel ? (
+              <StatusChip
+                tone={data.canQuote ? 'held' : 'inert'}
+                label={`Lv ${task.requiredLevel}+`}
+                ariaLabel={lang === 'zh' ? `需要等级 ${task.requiredLevel}` : `Requires level ${task.requiredLevel}`}
+              />
+            ) : null}
             {data.isOwner ? <StatusChip tone="neutral" label={lang === 'zh' ? '你是发布方' : 'You posted this'} showIcon={false} /> : null}
           </div>
         </div>

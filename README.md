@@ -20,7 +20,7 @@ npm run dev       # chain cluster (:9101–:9104) + API (:8787) + web (:3000)
 npm run chain:publish   # optional: backfill the seeded events onto the live chain
 ```
 
-Open <http://localhost:3000>. Use “Run as” demo personas (Mei, Aiko, Devon, Nora, Kenji, Ops) or email OTP (the code is printed to the API console and returned as `devCode` in demo mode). Daily Economy: <http://localhost:3000/daily>. Phone app: <http://localhost:3000/m> (installable PWA). Mainnet-candidate certificate: <http://localhost:3000/mainnet>.
+Open <http://localhost:3000>. Start with one tap (testnet, no email), use “Run as” demo personas (Mei, Aiko, Devon, Nora, Kenji, Ops) or email OTP (the code is printed to the API console and returned as `devCode` in demo mode). Daily Economy: <http://localhost:3000/daily>. Phone app: <http://localhost:3000/m> (installable PWA). Mainnet-candidate certificate: <http://localhost:3000/mainnet>.
 
 ```bash
 npm run mainnet:genesis && npm run mainnet:cluster && npm run mainnet:certify

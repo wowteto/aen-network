@@ -19,6 +19,7 @@ export interface User {
   role: 'member' | 'admin'
   kycStatus: KycStatus
   headline: string | null
+  accountKind?: 'email' | 'guest'
   createdAt: string
 }
 
@@ -70,6 +71,7 @@ export interface Task {
   executorPreference: 'human' | 'agent' | 'hybrid' | 'any'
   visibility: 'public' | 'invited'
   status: TaskStatus
+  requiredLevel?: number
   awardedOrderId: string | null
   createdAt: string
   creatorName?: string

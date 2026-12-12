@@ -2,7 +2,7 @@
 
 export const USER_SELECT = `
   id, handle, email, display_name AS displayName, locale, country, role,
-  kyc_status AS kycStatus, headline, created_at AS createdAt
+  kyc_status AS kycStatus, headline, account_kind AS accountKind, created_at AS createdAt
 `
 
 export const ORG_SELECT = `

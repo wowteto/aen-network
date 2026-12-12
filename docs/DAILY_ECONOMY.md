@@ -13,6 +13,18 @@ It sits on top of the existing work engine, sandbox-fiat ledger and Passport.
 
 There is no API to buy, transfer or redeem XP. XP is never shown with a currency symbol.
 
+## Testnet onboarding (no email)
+
+`POST /api/auth/guest` creates a unique account with no email and sets two HttpOnly cookies:
+
+- `aen_guest` (one year) keeps the same account on this device; the server stores only its SHA-256 hash.
+- `aen_session` signs the current browser session in.
+
+The account is marked `accountKind: "guest"` and has a synthetic internal email plus a friendly
+display name such as `探索者 4821`. Clearing browser data starts a new guest account; guest accounts
+are not linked to email and are not guaranteed recoverable. Email OTP remains available for people
+who want an email-backed account. There is no email requirement anywhere in the testnet daily loop.
+
 ## Daily rules
 
 - Day key and reset are **UTC**. The page states this explicitly.

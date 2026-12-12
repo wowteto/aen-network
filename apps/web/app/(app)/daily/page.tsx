@@ -135,7 +135,7 @@ export default function DailyPage() {
           title={lang === 'zh' ? '每天参与，每次贡献都有价值' : 'Show up daily. Contribute honestly.'}
           body={lang === 'zh' ? '登录后开始你的每日循环：XP、真实任务与可信贡献记录。' : 'Sign in for your daily loop: XP, real paid work and verifiable contribution.'}
         />
-        <AuthGate next="/daily" title={lang === 'zh' ? '登录后开始每日循环' : 'Sign in to start your daily loop'} body={lang === 'zh' ? '邮箱验证码即可创建账户；沙箱环境不会产生真实资金。' : 'Email OTP creates an account. Sandbox money only, no real funds.'} />
+        <AuthGate next="/daily" title={lang === 'zh' ? '一键开始每日循环' : 'Start your daily loop'} body={lang === 'zh' ? '测试网不需要邮箱。点一下就会在这台设备创建独立账户。' : 'The testnet needs no email. One tap creates a separate account on this device.'} />
       </div>
     )
   }
@@ -443,6 +443,12 @@ export default function DailyPage() {
                     <div className="text-[11px] text-muted">{data.earnings.ordersToday} {lang === 'zh' ? '个已结算订单 · 沙箱' : 'settled orders · sandbox'}</div>
                   </div>
                 )}
+                footer={
+                  <div className="flex flex-wrap items-center gap-4 text-[12px]">
+                    <Link href="/workspace" className="inline-flex items-center gap-1 text-accent-text">{lang === 'zh' ? '钱包与订单' : 'Wallet & orders'} <ArrowRight size={12} /></Link>
+                    <Link href="/passport" className="inline-flex items-center gap-1 text-secondary hover:text-primary">{lang === 'zh' ? '查看 Passport' : 'View Passport'} <ArrowRight size={12} /></Link>
+                  </div>
+                }
               </Card>
 
               <Card

@@ -191,6 +191,7 @@ interface AuthContextValue {
   error: string | null
   refresh: () => Promise<void>
   loginDemo: (persona: string) => Promise<{ ok: boolean; message?: string }>
+  guestLogin: () => Promise<{ ok: boolean; message?: string }>
   logout: () => Promise<void>
 }
 
@@ -236,14 +237,25 @@ function AuthProvider({ children }: { children: ReactNode }) {
     return { ok: false, message: 'persona_not_seeded' }
   }, [refresh])
 
+  const guestLogin = useCallback(async () => {
+    const result = await api<{ user: User }>('/auth/guest', { method: 'POST', body: {} })
+    if (result.error) return { ok: false, message: result.error.code }
+    if (result.data?.user) {
+      setState((current) => ({ ...current, user: result.data?.user ?? null }))
+      await refresh()
+      return { ok: true }
+    }
+    return { ok: false, message: 'guest_login_failed' }
+  }, [refresh])
+
   const logout = useCallback(async () => {
     await api('/auth/logout', { method: 'POST', body: {} })
     setState({ user: null, orgs: [], demoMode: true })
   }, [])
 
   const value = useMemo(
-    () => ({ user: state.user, orgs: state.orgs, demoMode: state.demoMode, loading, error, refresh, loginDemo, logout }),
-    [state, loading, error, refresh, loginDemo, logout],
+    () => ({ user: state.user, orgs: state.orgs, demoMode: state.demoMode, loading, error, refresh, loginDemo, guestLogin, logout }),
+    [state, loading, error, refresh, loginDemo, guestLogin, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
