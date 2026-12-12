@@ -16,6 +16,7 @@ import {
   Network,
   ReceiptText,
   Search,
+  Sparkles,
   Store,
   Terminal,
   UserRound,
@@ -39,6 +40,7 @@ const navGroups: Array<{ labelKey: string; items: NavItem[] }> = [
   {
     labelKey: 'nav.work',
     items: [
+      { href: '/daily', labelKey: 'nav.daily', icon: Sparkles },
       { href: '/workspace', labelKey: 'nav.workspace', icon: LayoutGrid },
       { href: '/tasks', labelKey: 'nav.tasks', icon: ClipboardList },
       { href: '/orders', labelKey: 'nav.orders', icon: ReceiptText },
@@ -64,7 +66,7 @@ const navGroups: Array<{ labelKey: string; items: NavItem[] }> = [
 ]
 
 const modes: Array<{ href: string; labelKey: string; icon: LucideIcon; match: string[] }> = [
-  { href: '/workspace', labelKey: 'nav.citizen', icon: UserRound, match: ['/workspace', '/tasks', '/orders', '/dashboard'] },
+  { href: '/workspace', labelKey: 'nav.citizen', icon: UserRound, match: ['/daily', '/workspace', '/tasks', '/orders', '/dashboard'] },
   { href: '/agents', labelKey: 'nav.agentHub', icon: Bot, match: ['/agents'] },
   { href: '/marketplace', labelKey: 'nav.marketplace', icon: Store, match: ['/marketplace', '/services'] },
   { href: '/developers', labelKey: 'nav.developer', icon: Terminal, match: ['/developers'] },
@@ -92,6 +94,7 @@ function pageTitle(pathname: string, t: (key: string) => string, lang: 'zh' | 'e
   if (pathname === '/developers') return t('nav.developer')
   if (pathname === '/admin') return t('nav.admin')
   if (pathname === '/docs') return t('nav.docs')
+  if (pathname === '/daily') return t('nav.daily')
   if (pathname === '/workspace' || pathname === '/dashboard') return t('nav.workspace')
   return 'AEN'
 }

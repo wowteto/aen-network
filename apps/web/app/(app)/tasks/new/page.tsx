@@ -52,6 +52,7 @@ export default function NewTaskPage() {
   const [currency, setCurrency] = useState('USD')
   const [deadline, setDeadline] = useState(localInput(7))
   const [executor, setExecutor] = useState('any')
+  const [requiredLevel, setRequiredLevel] = useState('0')
   const [tags, setTags] = useState('')
   const [licenseTerms, setLicenseTerms] = useState('')
   const [dataPermissions, setDataPermissions] = useState('')
@@ -137,6 +138,8 @@ export default function NewTaskPage() {
     else if (deadlineDate.getTime() < Date.now() + 24 * 3600 * 1000) errs.deadline = lang === 'zh' ? '截止时间需至少晚于当前时间 24 小时' : 'Deadline must be at least 24 hours from now'
     const parsedThreshold = Number(threshold)
     if (!Number.isFinite(parsedThreshold) || parsedThreshold < 0 || parsedThreshold > 1) errs.threshold = lang === 'zh' ? '阈值需在 0 与 1 之间' : 'Threshold must be between 0 and 1'
+    const parsedRequiredLevel = Number(requiredLevel)
+    if (!Number.isInteger(parsedRequiredLevel) || parsedRequiredLevel < 0 || parsedRequiredLevel > 5) errs.requiredLevel = lang === 'zh' ? '最低等级需在 0 与 5 之间' : 'Minimum level must be between 0 and 5'
 
     const built: AcceptanceCriterion[] = []
     criteria.forEach((row, index) => {
@@ -198,6 +201,7 @@ export default function NewTaskPage() {
         currency,
         deadlineAt: deadlineDate.toISOString(),
         executorPreference: executor,
+        requiredLevel: parsedRequiredLevel,
         organizationId: organizationId || undefined,
         tags: tagList,
         licenseTerms: licenseTerms.trim() || undefined,
@@ -303,6 +307,22 @@ export default function NewTaskPage() {
                     </Select>
                   </Field>
                 </div>
+                <Field
+                  label={lang === 'zh' ? '最低等级（可选）' : 'Minimum level (optional)'}
+                  htmlFor="new-required-level"
+                  hint={lang === 'zh' ? '达到该等级的贡献者才能报价；XP 只是门槛，不是报酬。0 表示开放。' : 'Only contributors at this level can quote. XP is a gate, not pay. 0 means open.'}
+                  error={errors.requiredLevel}
+                >
+                  <Select id="new-required-level" value={requiredLevel} onChange={(event) => setRequiredLevel(event.target.value)}>
+                    {[0, 1, 2, 3, 4, 5].map((value) => (
+                      <option key={value} value={String(value)}>
+                        {value === 0
+                          ? (lang === 'zh' ? '0 · 开放给所有贡献者' : '0 · Open to all contributors')
+                          : `Lv ${value}+`}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
               </div>
             </Card>
 

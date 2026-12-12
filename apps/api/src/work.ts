@@ -22,6 +22,7 @@ import { accountBalance, ensureAccount, postTransaction, platformAccount } from 
 import { getPsp } from './psp.ts'
 import { issueCredential } from './passport.ts'
 import { recordReputation } from './reputation.ts'
+import { grantOrderXp, progressForUser } from './daily.ts'
 import { evaluateAgentSpend } from './agent-budget.ts'
 import { assertPartyOwner, actorOwnsParty, type Actor } from './auth.ts'
 import { fail } from './http.ts'
@@ -113,6 +114,7 @@ export interface CreateTaskInput {
   licenseTerms?: string | null
   dataPermissions?: string | null
   threshold?: number
+  requiredLevel?: number
 }
 
 export function createTask(db: Db, actor: Actor, input: CreateTaskInput, ip?: string | null) {
@@ -125,6 +127,10 @@ export function createTask(db: Db, actor: Actor, input: CreateTaskInput, ip?: st
   if (!input.description.trim() || input.description.length > 12000) throw fail(422, 'invalid_description', 'Description is required (max 12000 chars)')
   const threshold = input.threshold ?? 0.8
   if (threshold < 0 || threshold > 1) throw fail(422, 'invalid_threshold', 'Threshold must be between 0 and 1')
+  const requiredLevel = input.requiredLevel ?? 0
+  if (!Number.isInteger(requiredLevel) || requiredLevel < 0 || requiredLevel > 5) {
+    throw fail(422, 'invalid_required_level', 'requiredLevel must be an integer from 0 to 5')
+  }
 
   let creatorType: PartyType = 'user'
   let creatorId = actor.userId
@@ -142,8 +148,8 @@ export function createTask(db: Db, actor: Actor, input: CreateTaskInput, ip?: st
     db.run(
       `INSERT INTO tasks (id, creator_type, creator_id, organization_id, title, description, category, tags_json,
         acceptance_criteria_json, threshold, budget_minor, currency, deadline_at, license_terms, data_permissions,
-        executor_preference, visibility, status, awarded_order_id, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', NULL, ?, ?)`,
+        executor_preference, visibility, required_level, status, awarded_order_id, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', NULL, ?, ?)`,
       id,
       creatorType,
       creatorId,
@@ -161,6 +167,7 @@ export function createTask(db: Db, actor: Actor, input: CreateTaskInput, ip?: st
       input.dataPermissions ?? null,
       input.executorPreference ?? 'any',
       input.visibility ?? 'public',
+      requiredLevel,
       ts,
       ts,
     )
@@ -210,8 +217,16 @@ export function submitQuote(db: Db, actor: Actor, taskId: string, input: SubmitQ
   if (!task) throw fail(404, 'task_not_found', 'Task not found')
   if (task.status !== 'open' && task.status !== 'quoting') throw fail(409, 'task_not_quoting', 'Task is not accepting quotes')
   assertPartyOwner(db, actor, input.providerType, input.providerId)
-  if (input.providerType === 'human' && input.providerId === task.creatorId && task.creatorType === 'user') {
-    throw fail(422, 'self_quote', 'You cannot quote your own task')
+  if (
+    actorOwnsParty(db, actor, input.providerType, input.providerId)
+    && actorOwnsParty(db, actor, task.creatorType, task.creatorId)
+  ) {
+    throw fail(422, 'self_quote', 'You cannot quote work you posted yourself')
+  }
+  const requiredLevel = (task.requiredLevel ?? 0) as number
+  const actorLevel = progressForUser(db, actor.userId).level
+  if (requiredLevel > actorLevel) {
+    throw fail(403, 'level_required', `This task requires level ${requiredLevel}; you are level ${actorLevel}`)
   }
   if (!Number.isInteger(input.priceMinor) || input.priceMinor <= 0) throw fail(422, 'invalid_price', 'Quote price must be positive')
   if (input.priceMinor > task.budgetMinor * 2) throw fail(422, 'price_out_of_range', 'Quote exceeds 2x the stated budget')
@@ -1001,6 +1016,10 @@ function releaseOrderCore(
       db.run(`UPDATE tasks SET status = 'closed', updated_at = ? WHERE id = ?`, ts, order.taskId)
     }
   }
+
+  // Game XP for the human who did the work (or the human owner of the selling agent).
+  // XP is non-spendable and keyed by order id, so retries cannot double-award.
+  grantOrderXp(db, order)
 
   const deliverable = latestDeliverable(db, orderId)
   const taskCategory = order.taskId

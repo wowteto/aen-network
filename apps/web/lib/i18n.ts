@@ -15,6 +15,7 @@ const messages: Record<string, Entry> = {
   'nav.marketplace': { zh: '市场', en: 'Marketplace' },
   'nav.developer': { zh: '开发者', en: 'Developer' },
   'nav.workspace': { zh: '工作台', en: 'Workspace' },
+  'nav.daily': { zh: '每日经济', en: 'Daily Economy' },
   'nav.tasks': { zh: '任务大厅', en: 'Task hall' },
   'nav.orders': { zh: '我的订单', en: 'My orders' },
   'nav.agents': { zh: '智能体', en: 'Agents' },

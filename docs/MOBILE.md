@@ -7,6 +7,7 @@ DApp, with no wallet, no token and no funds.
 ## What is included
 
 - `/m` mobile home: live economy/task feed, demo persona login, wallet/earnings when signed in, my orders, coinless chain strip, node-network shortcut, and install guidance.
+- Daily Economy entry: `/daily` (check-in, XP, learning/review challenges, Village and level-gated paid work).
 - Mobile bottom navigation to Tasks, Marketplace, Orders, and Workspace (responsive pages shared with the desktop DApp).
 - PWA manifest (`/manifest.webmanifest`): name, standalone display, portrait lock, theme colors, shortcuts, 192/512/maskable icons.
 - 192, 512, 180 and maskable PNG icons generated from the AEN mark.

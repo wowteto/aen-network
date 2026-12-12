@@ -43,6 +43,7 @@ export const TASK_SELECT = `
   threshold, budget_minor AS budgetMinor, currency, deadline_at AS deadlineAt,
   license_terms AS licenseTerms, data_permissions AS dataPermissions,
   executor_preference AS executorPreference, visibility, status,
+  required_level AS requiredLevel,
   awarded_order_id AS awardedOrderId, created_at AS createdAt
 `
 

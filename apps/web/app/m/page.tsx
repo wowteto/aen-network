@@ -19,6 +19,7 @@ import {
   Radar,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Sun,
   UserRound,
   Wallet as WalletIcon,
@@ -123,6 +124,7 @@ export default function MobileHomePage() {
   const featuredTask = openTasks[0]
   const quickLinks = useMemo(
     () => [
+      { href: '/daily', icon: Sparkles, zh: '每日经济', en: 'Daily Economy', meta: lang === 'zh' ? '签到 · 挑战 · XP · 真实任务' : 'Check-in · challenges · XP · paid work' },
       { href: '/tasks', icon: BriefcaseBusiness, zh: '任务大厅', en: 'Task hall', meta: lang === 'zh' ? `${openTasks.length} 个开放任务` : `${openTasks.length} open tasks` },
       { href: '/marketplace', icon: Bot, zh: '服务市场', en: 'Marketplace', meta: lang === 'zh' ? '人 · 智能体 · 混合' : 'Human · Agent · Hybrid' },
       { href: '/orders', icon: Radar, zh: '我的订单', en: 'My orders', meta: lang === 'zh' ? '托管与交付' : 'Escrow & delivery' },

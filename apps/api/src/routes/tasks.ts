@@ -12,6 +12,7 @@ import { createTask, submitQuote, awardQuote, partyDisplayName, loadOrder } from
 import { QUOTE_SELECT, TASK_SELECT } from '../queries.ts'
 import { mapOrder, mapTask } from '../mappers.ts'
 import { quoteCreateSchema, awardSchema, taskCreateSchema } from '../schemas.ts'
+import { progressForUser } from '../daily.ts'
 
 function quoteWithProvider(db: AppDb, quote: Record<string, any>) {
   return {
@@ -121,7 +122,9 @@ export function registerTaskRoutes(app: Hono<AppEnv>, db: AppDb) {
         currency: task.currency,
         note: 'Preview at the default marketplace rate; the accepted quote snapshots its own fee and a 5% rate applies to subtasks.',
       },
-      canQuote: Boolean(actor) && !(task.creatorType === 'user' && task.creatorId === actor?.userId) && ['open', 'quoting'].includes(task.status),
+      canQuote: Boolean(actor) && !(task.creatorType === 'user' && task.creatorId === actor?.userId) && ['open', 'quoting'].includes(task.status)
+        && (task.requiredLevel ?? 0) <= (actor ? progressForUser(db, actor.userId).level : 0),
+      requiresLevel: task.requiredLevel ?? 0,
     })
   })
 

@@ -30,6 +30,7 @@ export const taskCreateSchema = z.object({
   licenseTerms: z.string().max(4000).optional(),
   dataPermissions: z.string().max(4000).optional(),
   threshold: z.number().min(0).max(1).optional(),
+  requiredLevel: z.number().int().min(0).max(5).optional(),
 })
 
 export const quoteCreateSchema = z.object({
@@ -209,3 +210,14 @@ export const otpVerifySchema = z.object({
 export const demoLoginSchema = z.object({ persona: z.string().min(2).max(40) })
 export const kycReviewSchema = z.object({ status: z.enum(['verified', 'unverified', 'pending']), notes: z.string().max(1000).optional() })
 export const skillReviewSchema = z.object({ status: z.enum(['reviewed', 'blocked']), notes: z.string().max(1000).optional() })
+
+export const dailyChallengeCompleteSchema = z.object({
+  answer: z.string().max(20).optional(),
+})
+export const dailyTeamCreateSchema = z.object({
+  name: z.string().min(3).max(40),
+  description: z.string().max(240).optional(),
+})
+export const dailyTeamJoinSchema = z.object({
+  inviteCode: z.string().min(5).max(40),
+})

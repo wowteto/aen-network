@@ -46,6 +46,7 @@ function LandingNav({ user }: { user: boolean }) {
         </Link>
         <nav className="ml-2 hidden items-center gap-1 md:flex" aria-label={lang === 'zh' ? '主导航' : 'Main navigation'}>
           {[
+            { href: '/daily', label: t('nav.daily') },
             { href: '/tasks', label: t('nav.tasks') },
             { href: '/marketplace', label: t('nav.marketplace') },
             { href: '/agents', label: t('nav.agents') },

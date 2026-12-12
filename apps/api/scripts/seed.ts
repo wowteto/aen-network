@@ -8,6 +8,7 @@ import { newId, hashObject } from '@aen/shared'
 import type { Actor } from '../src/auth.ts'
 import { USER_SELECT } from '../src/queries.ts'
 import { findUserByEmail } from '../src/auth.ts'
+import { levelForXp, utcDayKey } from '../src/daily.ts'
 import {
   createTask,
   submitQuote,
@@ -537,6 +538,155 @@ insertSkill({ authorType: 'human', authorId: aiko, name: 'Local Photo Verificati
 insertSkill({ authorType: 'human', authorId: mei, name: 'Mandarin Commerce Copy QA', version: '2.0.0', priceMinor: 4500, license: 'Per-seat', reviewStatus: 'draft', changelog: 'Adds regulated-claims checklist.', scopes: ['copy', 'review'] })
 
 // ---------------------------------------------------------------- notary chain
+// ---------------------------------------------------------------- daily economy
+const dailyChallenges = [
+  {
+    slug: 'daily-checkin',
+    kind: 'checkin',
+    titleZh: '今天到场',
+    titleEn: 'Show up today',
+    promptZh: '每天回来看看你的工作室、Agent 和新的真实机会。',
+    promptEn: 'Come back to see your studio, your agents and new real opportunities.',
+    options: [],
+    answer: null,
+    xp: 20,
+    order: 0,
+  },
+  {
+    slug: 'learning-acceptance',
+    kind: 'learning',
+    titleZh: '学会写验收标准',
+    titleEn: 'Write a testable criterion',
+    promptZh: '下面哪一条是买家可以客观验收的标准？',
+    promptEn: 'Which line is an objectively verifiable acceptance criterion?',
+    options: [
+      'A. 看起来专业 / Looks professional',
+      'B. 至少 800 字，并附 3 条来源链接 / At least 800 words with 3 source links',
+      'C. 符合品牌调性 / Matches the brand tone',
+      'D. 越快越好 / As fast as possible',
+    ],
+    answer: 'b',
+    xp: 30,
+    order: 1,
+  },
+  {
+    slug: 'learning-coinless',
+    kind: 'learning',
+    titleZh: '理解无币公证链',
+    titleEn: 'Understand the coinless chain',
+    promptZh: 'AEN 的公证链为什么不发原生代币？',
+    promptEn: 'Why does the AEN notary chain have no native token?',
+    options: [
+      'A. 只证明事实，不制造投机资产 / It proves facts without creating a speculative asset',
+      'B. 因为还没有交易所 / Because there is no exchange yet',
+      'C. 因为用户不需要身份 / Because users need no identity',
+      'D. 因为结算不用法币 / Because settlement is not in fiat',
+    ],
+    answer: 'a',
+    xp: 30,
+    order: 2,
+  },
+  {
+    slug: 'learning-payment',
+    kind: 'learning',
+    titleZh: '分清 XP 和收入',
+    titleEn: 'Keep XP and earnings apart',
+    promptZh: '哪一项可以直接变成可提现余额？',
+    promptEn: 'Which one can become withdrawable balance?',
+    options: [
+      'A. XP',
+      'B. Reputation',
+      'C. 已完成并验收的真实付费订单 / A settled paid order',
+      'D. 连续登录奖励 / A login streak',
+    ],
+    answer: 'c',
+    xp: 30,
+    order: 3,
+  },
+  {
+    slug: 'review-translation',
+    kind: 'review',
+    titleZh: '判断翻译准确性',
+    titleEn: 'Judge translation accuracy',
+    promptZh: '原文：限时 48 小时，逾期自动关闭。哪一版更忠实？',
+    promptEn: 'Source: “Closes automatically after 48 hours.” Which version is more faithful?',
+    options: [
+      'A. Automatically closes after 48 hours.',
+      'B. Opens automatically in 48 hours.',
+    ],
+    answer: 'a',
+    xp: 50,
+    order: 4,
+  },
+  {
+    slug: 'review-image-qa',
+    kind: 'review',
+    titleZh: '判断 AI 图片质量',
+    titleEn: 'Judge AI image quality',
+    promptZh: '一张商品图有 6 根手指、背景文字乱码。最合适的处置是？',
+    promptEn: 'A product image has six fingers and garbled background text. What is the right action?',
+    options: [
+      'A. 直接通过，反正很小 / Accept it; it is small',
+      'B. 标记为需返修，并指出手部与文字问题 / Mark for revision and name the hand/text issues',
+      'C. 只改价格 / Change the price only',
+    ],
+    answer: 'b',
+    xp: 50,
+    order: 5,
+  }
+] as const
+
+const tsDaily = now()
+for (const challenge of dailyChallenges) {
+  db.run(
+    `INSERT OR IGNORE INTO daily_challenges (id, slug, kind, title_zh, title_en, prompt_zh, prompt_en, options_json, answer, xp_reward, sort_order, active, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
+    newId('dlc'), challenge.slug, challenge.kind, challenge.titleZh, challenge.titleEn,
+    challenge.promptZh, challenge.promptEn, JSON.stringify(challenge.options), challenge.answer,
+    challenge.xp, challenge.order, tsDaily,
+  )
+}
+
+const seededProgress: Array<[string, number, number]> = [
+  [mei, 180, 3],
+  [aiko, 360, 5],
+  [devon, 760, 4],
+  [nora, 120, 2],
+  [kenji, 60, 1],
+  [lucia, 40, 0],
+]
+for (const [userId, xp, streak] of seededProgress) {
+  const level = levelForXp(xp).level
+  const yesterday = new Date(Date.now() - 24 * 3600 * 1000).toISOString().slice(0, 10)
+  db.run(
+    `INSERT OR REPLACE INTO user_progress (user_id, xp_total, level, streak_days, last_checkin_on, last_active_on, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    userId, xp, level, streak, yesterday, utcDayKey(), tsDaily, tsDaily,
+  )
+  db.run(
+    `INSERT OR IGNORE INTO xp_events (id, user_id, source, ref_id, xp, meta_json, created_at)
+     VALUES (?, ?, 'adjustment', ?, ?, ?, ?)`,
+    newId('xpe'), userId, `seed-daily-${userId}`, xp,
+    JSON.stringify({ seeded: true, note: 'Demo daily-economy XP' }), tsDaily,
+  )
+}
+
+const villageId = newId('tem')
+db.run(
+  `INSERT INTO teams (id, name, description, owner_user_id, invite_code, created_at)
+   VALUES (?, 'Osaka Human-Agent Village', 'A small studio village: local verification, translation and QA.', ?, 'VIL-OSAKA', ?)`,
+  villageId, mei, tsDaily,
+)
+for (const [userId, role] of [[mei, 'owner'], [aiko, 'member'], [kenji, 'member']] as const) {
+  db.run(
+    `INSERT INTO team_members (team_id, user_id, role, joined_at) VALUES (?, ?, ?, ?)`,
+    villageId, userId, role, tsDaily,
+  )
+}
+
+// Two open tasks are real paid work that unlocks at level 2.
+db.run(`UPDATE tasks SET required_level = 2 WHERE id IN (?, ?)`, researchTask.id, brandTask.id)
+
 let sealed = 0
 for (let i = 0; i < 50 && countPending(db) > 0; i += 1) {
   sealPending(db, 'seed:relayer')

@@ -178,6 +178,7 @@ CREATE TABLE tasks (
   executor_preference TEXT NOT NULL DEFAULT 'any' CHECK (executor_preference IN ('human','agent','hybrid','any')),
   visibility TEXT NOT NULL DEFAULT 'public' CHECK (visibility IN ('public','invited')),
   status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('draft','open','quoting','awarded','closed','cancelled','expired')),
+  required_level INTEGER NOT NULL DEFAULT 0 CHECK (required_level >= 0),
   awarded_order_id TEXT,
   created_at TIMESTAMPTZ NOT NULL,
   updated_at TIMESTAMPTZ NOT NULL
@@ -492,6 +493,79 @@ CREATE TABLE idempotency_keys (
   created_at TIMESTAMPTZ NOT NULL,
   PRIMARY KEY (key, scope)
 );
+
+-- Daily Economy Loop (XP is not money; earnings stay in the ledger)
+CREATE TABLE user_progress (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  xp_total BIGINT NOT NULL DEFAULT 0 CHECK (xp_total >= 0),
+  level INTEGER NOT NULL DEFAULT 1 CHECK (level >= 1),
+  streak_days INTEGER NOT NULL DEFAULT 0 CHECK (streak_days >= 0),
+  last_checkin_on DATE,
+  last_active_on DATE,
+  created_at TIMESTAMPTZ NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE xp_events (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  source TEXT NOT NULL CHECK (source IN ('checkin','challenge','order_completed','adjustment')),
+  ref_id TEXT NOT NULL,
+  xp INTEGER NOT NULL CHECK (xp > 0),
+  meta_json JSONB,
+  created_at TIMESTAMPTZ NOT NULL,
+  UNIQUE (user_id, source, ref_id)
+);
+CREATE INDEX xp_events_user_date ON xp_events(user_id, created_at DESC);
+CREATE INDEX xp_events_date ON xp_events(created_at DESC);
+
+CREATE TABLE daily_challenges (
+  id TEXT PRIMARY KEY,
+  slug TEXT NOT NULL UNIQUE,
+  kind TEXT NOT NULL CHECK (kind IN ('checkin','learning','review')),
+  title_zh TEXT NOT NULL,
+  title_en TEXT NOT NULL,
+  prompt_zh TEXT NOT NULL,
+  prompt_en TEXT NOT NULL,
+  options_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  answer TEXT,
+  xp_reward INTEGER NOT NULL CHECK (xp_reward > 0),
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE daily_completions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  challenge_id TEXT NOT NULL REFERENCES daily_challenges(id) ON DELETE CASCADE,
+  completed_on DATE NOT NULL,
+  xp_awarded INTEGER NOT NULL,
+  answer TEXT,
+  created_at TIMESTAMPTZ NOT NULL,
+  UNIQUE (user_id, challenge_id, completed_on)
+);
+CREATE INDEX daily_completions_user ON daily_completions(user_id, completed_on);
+
+CREATE TABLE teams (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  description TEXT,
+  owner_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  invite_code TEXT NOT NULL UNIQUE,
+  created_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE team_members (
+  team_id TEXT NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('owner','member')),
+  joined_at TIMESTAMPTZ NOT NULL,
+  PRIMARY KEY (team_id, user_id),
+  UNIQUE (user_id)
+);
+CREATE INDEX team_members_team ON team_members(team_id);
+CREATE INDEX tasks_required_level ON tasks(required_level, status);
 
 COMMIT;
 

@@ -20,7 +20,7 @@ npm run dev       # chain cluster (:9101–:9104) + API (:8787) + web (:3000)
 npm run chain:publish   # optional: backfill the seeded events onto the live chain
 ```
 
-Open <http://localhost:3000>. Use “Run as” demo personas (Mei, Aiko, Devon, Nora, Kenji, Ops) or email OTP (the code is printed to the API console and returned as `devCode` in demo mode). Phone app: <http://localhost:3000/m> (installable PWA). Mainnet-candidate certificate: <http://localhost:3000/mainnet>.
+Open <http://localhost:3000>. Use “Run as” demo personas (Mei, Aiko, Devon, Nora, Kenji, Ops) or email OTP (the code is printed to the API console and returned as `devCode` in demo mode). Daily Economy: <http://localhost:3000/daily>. Phone app: <http://localhost:3000/m> (installable PWA). Mainnet-candidate certificate: <http://localhost:3000/mainnet>.
 
 ```bash
 npm run mainnet:genesis && npm run mainnet:cluster && npm run mainnet:certify
@@ -45,9 +45,10 @@ See `apps/node-app/README.md` and `apps/android/README.md`.
 Other commands:
 
 ```bash
-npm test                  # 16 API/domain tests + 5 chain consensus tests
+npm test                  # 20 API/domain tests + 5 chain consensus tests
 npm run typecheck         # shared + database + SDK + chain + API + integrations + web
 npm run build             # Next.js production build
+npm -w @aen/api run seed:daily  # add daily demo data to an existing DB without wiping it
 npm run db:reset          # remove the local database
 npm -w @aen/api run seed  # reseed
 npm -w @aen/api run check:ledger  # reconcile ledger, settlements and local chain
@@ -69,6 +70,7 @@ The contracts are deployed to a **local anvil** only (`contracts/deployments/loc
 
 | Area | Status |
 |---|---|
+| Daily Economy Loop: UTC daily check-in, XP/levels/streak, learning/review challenges, level-gated paid tasks, Village/team, sanitized XP leaderboards | **Implemented (public sandbox)**; XP is non-spendable; earnings still only from settled orders |
 | Universal Work Engine (Create → Discover → Quote → Accept → Execute → Verify → Settle → Reputation) | **Implemented** |
 | Five relations: H→H, H→A, A→H, A→A, H+A→Enterprise | **Implemented** (A→A and A→H proven in the seeded loop) |
 | Separate task / order / payment / dispute state machines | **Implemented** |

@@ -17,6 +17,7 @@ import { registerAccountRoutes } from './routes/account.ts'
 import { registerNetworkRoutes } from './routes/network.ts'
 import { registerAdminRoutes } from './routes/admin.ts'
 import { registerDemoRoutes } from './routes/demo.ts'
+import { registerDailyRoutes } from './routes/daily.ts'
 
 export function buildApp(db: Db, options: { quiet?: boolean } = {}) {
   ensureGenesis(db)
@@ -120,6 +121,7 @@ export function buildApp(db: Db, options: { quiet?: boolean } = {}) {
   registerNetworkRoutes(app, db)
   registerAdminRoutes(app, db)
   registerDemoRoutes(app, db)
+  registerDailyRoutes(app, db)
 
   app.notFound((c) =>
     c.json({ error: { code: 'not_found', message: `No route for ${c.req.method} ${c.req.path}` } }, 404),
